@@ -319,6 +319,8 @@ svg.dial{width:100%;max-width:450px;height:auto}
 .stage-side{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
 .nat-name{color:var(--hue);font-weight:500}
 #hcCard .rite[data-state="sealed"]{cursor:not-allowed}
+#gymCard .rite[data-state="sealed"],#maintCard .rite[data-state="sealed"]{cursor:not-allowed}
+#gymCard .rite[data-state="sealed"]:hover,#maintCard .rite[data-state="sealed"]:hover{background:transparent}
 #hcCard .rite[data-state="sealed"]:hover{background:transparent}
 #workSlots{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
 #workSlots .pip{border-radius:var(--r-s)}
@@ -1378,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.11.26-0620";
+  var APP_BUILD="2026.12.04-2332";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -1434,6 +1436,36 @@ html.lkm .wh{overflow:hidden}
   var WATER_TARGET=14, GYM_DAYS=[2,4,5];           /* Tue, Thu, Fri */
   var GYM_NEW="2026-11-26", GYM_OLD=[1,3,4];       /* before that day: Mon, Wed, Thu (past days keep their own schedule) */
   function gymDaysOn(k){ return (k||dayKey())<GYM_NEW ? GYM_OLD : GYM_DAYS; }
+  /* From Saturday WEEK_FROM, gym and maintenance go by the week (Saturday to Friday): three gym
+     sessions, at most one a day, on any days; each maintenance item once, on any day, and then it is
+     shut until the week ends. A day owes one only when the week can't wait any longer (what is left
+     equals the days left, today included); the day it is done counts as owed and kept. */
+  var WEEK_FROM="2026-11-28", GYM_WEEK=3;
+  var WD_SHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function weekStart(k){ k=k||dayKey(); return keyAdd(k, -((wday(k)+1)%7)); }
+  function weekDays(k){ var a=weekStart(k), o=[]; for(var i=0;i<7;i++) o.push(keyAdd(a,i)); return o; }
+  function wkInfo(k, n, done){
+    k=k||dayKey(); var days=weekDays(k), i=days.indexOf(k), before=0;
+    for(var j=0;j<i;j++) if(done(days[j])) before++;
+    var d=!!done(k), left=Math.max(0,n-before), dl=7-i, owed=left>0 && left>=dl;
+    return {before:before, left:left, daysLeft:dl, done:d, owed:owed, due:d||owed, can:d||before<n};
+  }
+  function gymDoneOn(k){ var r=rec(k); return !!(r && r.gym); }
+  function gymWk(k){ return wkInfo(k, GYM_WEEK, gymDoneOn); }
+  function habDoneOn(h){ return function(k){ var r=rec(k); return !!(r && r.habits && r.habits[h.k]); }; }
+  function isWeekly(h,k){ return h.card==="maint" && (k||dayKey())>=WEEK_FROM; }
+  function habWeekDay(h,k){ var t=k||dayKey(), f=habDoneOn(h); return weekDays(t).filter(function(x){ return x<=t && f(x); })[0]||null; }
+  /* which of the three sessions was done on which day this week (day.gymS keeps the choice, as a string) */
+  function gymWeekLog(k){
+    var t=k||dayKey(), out=[null,null,null];
+    weekDays(t).forEach(function(x){
+      if(x>t) return; var r=rec(x); if(!r || !r.gym) return;
+      var n = (r.gymS!=null && r.gymS!=="") ? +r.gymS : gymDaysOn(x).indexOf(wday(x));
+      if(!(n>=0 && n<3) || out[n]) n=out.indexOf(null);
+      if(n>=0) out[n]=x;
+    });
+    return out;
+  }
   var HABITS=[
     {k:"mvom", card:"supp", name:"Multivitamin & Omega 3", when:"after lunch"},
     {k:"cre",  card:"supp", name:"Creatine & whey",  when:"evening"},
@@ -1442,9 +1474,11 @@ html.lkm .wh{overflow:hidden}
     {k:"skin", card:"care", name:"Skin & Hair routine", when:"once a day"},
     {k:"bed",  card:"care", name:"To bed",           when:"23:30",       at:23*60+30, before:60, after:0, hide:true},   /* set by the sleep times */
     {k:"wake", card:"care", name:"Awake",            when:"08:00",       at:8*60,     before:0,  after:60, hide:true},
-    {k:"room", card:"maint",name:"House & appliances",when:"Sat", days:[6]},
-    {k:"shoe", card:"maint",name:"Outfit",           when:"Sun", days:[0]},
-    {k:"car",  card:"maint",name:"Car",              when:"Thu", days:[4]}
+    {k:"room", card:"maint",name:"House & appliances",when:"weekly", days:[6]},   /* days: only before WEEK_FROM */
+    {k:"shoe", card:"maint",name:"Outfit",           when:"weekly", days:[0]},
+    {k:"car",  card:"maint",name:"Car",              when:"weekly", days:[4]},
+    {k:"nail", card:"maint",name:"Nails",            when:"weekly", since:WEEK_FROM},
+    {k:"hair", card:"maint",name:"Haircut",          when:"weekly", since:WEEK_FROM}
   ];
   /* a timed habit can be checked from h.before minutes ahead of its time to h.after minutes past it:
      to bed in the hour leading up to 23:30, awake in the hour after 08:00 */
@@ -1476,12 +1510,14 @@ html.lkm .wh{overflow:hidden}
   function wday(k){ return (k?new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)):new Date()).getDay(); }
   function isDue(h,k){
     if(h.since && (k||dayKey())<h.since) return false;     /* added later: days before it aren't marked down */
+    if(isWeekly(h,k)) return wkInfo(k,1,habDoneOn(h)).due;
     if(h.monthly) return isFirst(k);
     if(h.days) return h.days.indexOf(wday(k))>=0;
     return true;
   }
   function gymName(n){ return (n+1)+' · '+GYM_NAMES[n]; }
-  function gymNo(k){                          /* Tue ᚠ · Thu ᚢ · Fri ᚦ */
+  function gymNo(k){                          /* the session of the day: done today, or the next one free if the day owes it */
+    if((k||dayKey())>=WEEK_FROM){ var lg=gymWeekLog(k), at=lg.indexOf(k||dayKey()); if(at>=0) return at; if(!gymWk(k).due) return null; at=lg.indexOf(null); return at<0 ? null : at; }
     var d=k?new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)):new Date();
     var n=gymDaysOn(k).indexOf(d.getDay());
     return n<0?null:n;
@@ -1551,6 +1587,7 @@ html.lkm .wh{overflow:hidden}
   function freshDay(k){ return {date:k||dayKey(), checks:blankChecks(), water:0, gym:false, habits:{}, core:false, xr:blankXr(), ar:blankAr(), ae:blankAe(), work:workArr(0), extra:workArr(0), nature:false}; }
   function fresh(){ return {day:freshDay(), history:[], hc:{}, hcSince:dayKey()}; }
   function isGymDay(k){
+    if((k||dayKey())>=WEEK_FROM) return gymWk(k).due;
     var d=k?new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)):new Date();
     return gymDaysOn(k).indexOf(d.getDay())>=0;
   }
@@ -2322,7 +2359,11 @@ html.lkm .wh{overflow:hidden}
       row.appendChild(b); row.appendChild(nm); row.appendChild(wh);
       function flip(){
         if(shut()) return;
-        if(!isDue(h)){ fb("deny"); toast(h.name+(h.monthly ? " is on the 1st of the month." : " is on "+h.when+".")); return; }
+        if(isWeekly(h)){
+          var wd=habWeekDay(h);
+          if(wd && wd!==dayKey()){ fb("deny"); toast(h.name+" was done on "+WD_SHORT[wday(wd)]+". It opens again on Saturday."); return; }
+        }
+        else if(!isDue(h)){ fb("deny"); toast(h.name+(h.monthly ? " is on the 1st of the month." : " is on "+h.when+".")); return; }
         var st=habState(h);
         if(st && st!=="open"){
           fb("deny");
@@ -2352,15 +2393,17 @@ html.lkm .wh{overflow:hidden}
   }
   function renderXen(){
     if(VIEW==="xen") xenSubtitle();
-    /* all three sessions shown; only today's can be ticked */
-    var todayN=gymNo();
+    /* the week's three sessions: any of them on any day, one a day; a done one shows its day */
+    var glog=gymWeekLog(), gtoday=dayKey(), gfree=!state.day.gym && glog.indexOf(null)>=0;
     document.getElementById("gymRest").hidden=true;
     for(var gn=0;gn<3;gn++){
-      var gr=document.getElementById("gymRow"+gn), gb=gr.querySelector(".box"), on=(todayN===gn && state.day.gym);
+      var gr=document.getElementById("gymRow"+gn), gb=gr.querySelector(".box"), gk=glog[gn], on=!!gk;
+      var gst = on ? (gk===gtoday ? "open" : "sealed") : (gfree ? "open" : "awaiting");
       gr.querySelector(".rname").innerHTML=gymName(gn);
-      gr.dataset.state = todayN===gn ? "open" : "awaiting";
+      gr.querySelector(".win").textContent = on ? (gk===gtoday ? "today" : WD_SHORT[wday(gk)]) : "";
+      gr.dataset.state = gst;
       gr.dataset.done = on ? "1" : "0";
-      gb.setAttribute("aria-disabled", todayN===gn ? "false" : "true");
+      gb.setAttribute("aria-disabled", gst==="open" ? "false" : "true");
       gb.setAttribute("aria-checked", on ? "true" : "false");
     }
     var pips=document.querySelectorAll("#pips .pip");
@@ -2370,6 +2413,15 @@ html.lkm .wh{overflow:hidden}
       var row=document.getElementById("h-"+h.k), on=!!state.day.habits[h.k];
       if(!row) return;
       row.hidden = false;
+      if(isWeekly(h)){                                         /* once a week: a done one stays shut until Saturday */
+        var wd=habWeekDay(h), wk=wkInfo(dayKey(),1,habDoneOn(h)), sh=!!wd && wd!==dayKey();
+        row.dataset.done = wd ? "1" : "0";
+        row.querySelector(".box").setAttribute("aria-checked", wd ? "true" : "false");
+        row.dataset.state = sh ? "sealed" : "open";
+        row.querySelector(".box").setAttribute("aria-disabled", sh ? "true" : "false");
+        row.querySelector(".win").textContent = wd ? (wd===dayKey() ? "today" : WD_SHORT[wday(wd)]) : (wk.owed ? "today" : "this week");
+        return;
+      }
       row.dataset.done=on?"1":"0";
       row.querySelector(".box").setAttribute("aria-checked", on?"true":"false");
       var st = !isDue(h) ? "awaiting" : habState(h);          /* not owed today: shown, but locked */
@@ -4408,11 +4460,6 @@ html.lkm .wh{overflow:hidden}
       "Missing: {supp}. Order is in the details.",
       "Take {supp}, then close the day."]},
 
-    /* the gym moved to Tue, Thu, Fri on 2026-11-26: for three weeks the new days and the freed ones say so */
-    {id:"gym_new_day", tone:"order", when:function(f){ return f.gymDue && !f.gym && f.min>=10*60 && f.date<=keyAdd(GYM_NEW,21) && [2,5].indexOf(new Date().getDay())>=0; }, lines:[
-      "{weekday} is a training day now. {gym} is due.",
-      "Under the new law, {weekday} belongs to the gym. {gym}, today.",
-      "The schedule changed: {weekday} means {gym} now. Go."]},
     {id:"gym_today", tone:"order", when:function(f){ return f.gymDue && !f.gym && f.min>=10*60; }, lines:[
       "Gym day: {gym}. Pick the hour and keep it.",
       "{gym} today. Courage first, comfort after.",
@@ -4473,11 +4520,16 @@ html.lkm .wh{overflow:hidden}
       "Well watered. Keep going.",
       "Ahead of schedule on water. Good discipline."]},
 
-    {id:"gym_moved", tone:"quiet", when:function(f,x){ return !f.gymDue && f.date<=keyAdd(GYM_NEW,21) && [1,3].indexOf(new Date().getDay())>=0 && f.min>=9*60 && f.min<18*60 && x.n===0; }, lines:[
-      "{weekday} is a rest day now. The gym moved to Tuesday, Thursday and Friday.",
-      "No gym on {weekday} anymore. The new law: Tuesday, Thursday, Friday.",
-      "The old {weekday} session is gone. Rest, and be ready for the next one."]},
-    {id:"rest_day", tone:"quiet", when:function(f,x){ return !f.gymDue && f.min>=14*60 && f.min<18*60 && x.n===0; }, lines:[
+    {id:"gym_open", tone:"advice", when:function(f,x){ return !f.gymDue && f.gymCan && f.gymLeft>0 && f.min>=10*60 && f.min<20*60 && x.n===0; }, lines:[
+      "{gl} gym sessions left this week, {dl} to fit them. Today would do.",
+      "The week still owes {gl} sessions. Pick your day; today is free.",
+      "{gl} to go this week. Train today and the week gets easier.",
+      "Gym is open today: {gl} sessions still owed this week."]},
+    {id:"maint_week", tone:"advice", when:function(f,x){ return (f.mleft||[]).length>0 && f.wdl<=3 && f.wdl>1 && f.min>=12*60 && x.n===0; }, lines:[
+      "Still open this week: {mleft}. {mdl} left.",
+      "{mleft}: not done this week yet. Don't leave it to Friday.",
+      "The week's upkeep is waiting: {mleft}."]},
+    {id:"rest_day", tone:"quiet", when:function(f,x){ return !f.gymDue && f.gymLeft===0 && f.min>=14*60 && f.min<18*60 && x.n===0; }, lines:[
       "No training today. Rest is part of the law.",
       "A rest day. Recover, don't drift.",
       "The body rests today. Keep the rest of the law.",
@@ -4563,7 +4615,10 @@ html.lkm .wh{overflow:hidden}
     says:XENLIL_SAYS, open:XENLIL_OPEN, read:xenlilRead,
     tokens:function(f,x,ev){
       var sl=x.sl||{};
-      return {start:f.start, r:xlWord(x.run), n:xlWord(x.n), w:f.water+"/14", gym:f.gymName,
+      var dd=function(n){ return n===1 ? "one day" : xlWord(n)+" days"; }, ml=f.mleft||[];
+      return {start:f.start, r:xlWord(x.run), n:xlWord(x.n), w:f.water+"/14", gym:f.gymName||f.gymNext,
+              gl:xlWord(f.gymLeft||0), dl:dd(f.gymDl||1), mdl:dd(f.wdl||1),
+              mleft: ml.length<2 ? (ml[0]||"") : ml.slice(0,-1).join(", ")+" and "+ml[ml.length-1],
               slept:sl.sleptAt||"", woke:sl.wokeAt||"", hrs:sl.hrs||"",
               lateby: sl.lateBy>=30 ? ", by about "+(sl.lateBy>=90 ? vWord(Math.round(sl.lateBy/60))+" hours" : (sl.lateBy>=60 ? "an hour" : "half an hour")) : "",
               maint:f.maintName, supp:x.supp, habit:(ev.detail && ev.detail.habit) || ""};
@@ -4581,14 +4636,18 @@ html.lkm .wh{overflow:hidden}
 
   function ugaritFacts(){
     var today=dayKey(), d=new Date(), m=d.getHours()*60+d.getMinutes(), h=state.day.habits||{};
-    var y=keyAdd(today,-1), yr=past(y), gn=gymNo();
-    var mt=HABITS.filter(function(x){ return x.card==="maint" && isDue(x,today); })[0];
+    var y=keyAdd(today,-1), yr=past(y), gn=gymNo(), gw=gymWk(today);
+    var mts=HABITS.filter(function(x){ return x.card==="maint" && isDue(x,today); }), mt=mts.filter(function(x){ return !h[x.k]; })[0]||mts[0];
+    var mleft=HABITS.filter(function(x){ return isWeekly(x,today) && !habWeekDay(x,today); }).map(function(x){ return x.name; });
     var xs=function(k,r){ var sc=score(k,r); return sc ? 100*sc.done/sc.total : null; };
     var runs=runBefore(function(k,r){ var v=xs(k,r); return v!==null && v>=90; });
     return {
       locked: today<CL_START, start: clDate(CL_START,{weekday:"short",month:"short",day:"numeric"}),
       date: today, min: m, water: state.day.water||0,
       gymDue: gn!==null, gymName: gn!==null ? GYM_NAMES[gn] : "", gym: !!state.day.gym,
+      gymLeft: Math.max(0, GYM_WEEK-gw.before-(gw.done?1:0)), gymDl: gw.daysLeft, gymCan: gw.can && !gw.done,
+      gymNext: (function(){ var i=gymWeekLog(today).indexOf(null); return i<0 ? "" : GYM_NAMES[i]; })(),
+      mleft: mleft, wdl: gw.daysLeft,
       core: !!state.day.core, coreRunning: !!CORE.run,
       mv: !!h.mvom, cre: !!h.cre, fiber: !!h.fiber, d3Due: isFirst(today), d3: !!h.d3,
       skin: !!h.skin, bed: !!h.bed, wake: !!h.wake, sleepQ: today>=SLEEP_SINCE ? (slpQ(today)||0) : null,
@@ -6687,9 +6746,8 @@ html.lkm .wh{overflow:hidden}
       if(!best2 || n>best2.days) best2={item:it[1], days:n, doneToday:done};
     });
     G.skip=best2;
-    /* the gym week, from Monday */
-    var dow=(new Date().getDay()+6)%7, gw={done:0, dueBefore:0};
-    for(var i4=dow;i4>=1;i4--){ var k4=keyAdd(today,-i4); if(isGymDay(k4)){ gw.dueBefore++; var r4=past(k4); if(r4 && r4.gym) gw.done++; } }
+    /* the gym week, from Saturday: sessions done before today, of the three */
+    var gw={done:gymWk(today).before, dueBefore:GYM_WEEK};
     G.gymWeek=gw;
     var cs=state.day.core ? 1 : 0; if(cs){ var k5=y; for(var i5=0;i5<400;i5++){ var r5=past(k5); if(!r5 || !r5.core) break; cs++; k5=keyAdd(k5,-1); } }
     G.coreStreak=cs;
@@ -9493,8 +9551,12 @@ html.lkm .wh{overflow:hidden}
   });
   function toggleGym(n,ev){ if(ev) ev.stopPropagation();
     if(shut()) return;
-    if(gymNo()!==n){ fb("deny"); toast(GYM_NAMES[n]+" is on "+["Tue","Thu","Fri"][n]+"."); return; }
-    state.day.gym=!state.day.gym; voiceEvent("xenlil", state.day.gym ? "gym" : "undo"); fb(state.day.gym?"on":"off"); save(); renderXen(); }
+    var lg=gymWeekLog(), t=dayKey();
+    if(lg[n]===t){ state.day.gym=false; state.day.gymS=""; voiceEvent("xenlil","undo"); fb("off"); save(); renderXen(); return; }
+    if(lg[n]){ fb("deny"); toast(GYM_NAMES[n]+" was done on "+WD_SHORT[wday(lg[n])]+" this week."); return; }
+    if(state.day.gym){ fb("deny"); toast("One gym session a day."); return; }
+    if(lg.indexOf(null)<0){ fb("deny"); toast("The week's three sessions are done."); return; }
+    state.day.gym=true; state.day.gymS=String(n); voiceEvent("xenlil","gym"); fb("on"); save(); renderXen(); }
   [0,1,2].forEach(function(n){
     var gr=document.getElementById("gymRow"+n);
     gr.addEventListener("click",function(ev){ toggleGym(n,ev); });
