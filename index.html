@@ -1174,7 +1174,7 @@ html.lkm .wh{overflow:hidden}
         <div class="pips" id="pips"></div>
       </div>
       <div class="card" id="gymCard" style="--hue:var(--c-gym)">
-        <div class="card-head"><span class="gname">Gym</span><span class="c-avg" id="avgGym" title="Sessions per cycle · per week"></span></div>
+        <div class="card-head"><span class="gname">Gym</span></div>
         <div class="rite gymrow" id="gymRow0" data-n="0">
           <button type="button" class="box" role="checkbox" aria-checked="false" aria-label="Gym session 1">
             <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.4 L5.6 10.4 L11.5 3.8" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1317,7 +1317,7 @@ html.lkm .wh{overflow:hidden}
         <div class="card-head"><span class="gname">Depletion</span><span class="c-avg" id="avgDep" title="Depletions per day"></span></div>
       </div>
       <div class="card xr-ctr" id="thrCard" style="--hue:var(--x-tendoin)">
-        <div class="card-head"><span class="gname">Threshold</span></div>
+        <div class="card-head"><span class="gname">Threshold</span><span class="c-avg" id="avgThr" title="Thresholds per day"></span></div>
       </div>
     </div>
     <section class="goals-card" id="goals-xeron" data-god="xeron"></section>
@@ -1380,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.05-0000";
+  var APP_BUILD="2026.12.05-0005";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -7771,6 +7771,7 @@ html.lkm .wh{overflow:hidden}
     avgSet("avgDivs","Avg", avgFmt(avgOf(function(k,r){ return workN(r.work)+workN(r.extra)+arBlocks(r.ar); }, keys)));
     avgSet("avgWater","Avg", avgFmt(avgOf(function(k,r){ return r.water||0; }, keys)));
     avgSet("avgDep","Avg", avgFmt(avgOf(function(k,r){ return deps(r.xr); }, keys)));
+    avgSet("avgThr","Avg", avgFmt(avgOf(function(k,r){ return thrs(r.xr); }, keys)));
     /* gym sessions per cycle, over the cycles already finished */
     var nc=Math.floor(keys.length/CY_LEN), gs=0; keys.slice(0,nc*CY_LEN).forEach(function(k){ var r=rec(k); if(r && r.gym) gs++; });
     var gwk=avgWeeks(CL_START), gw=avgWeekly(gwk, function(r){ return r.gym; }, 7);
