@@ -1174,7 +1174,7 @@ html.lkm .wh{overflow:hidden}
         <div class="pips" id="pips"></div>
       </div>
       <div class="card" id="gymCard" style="--hue:var(--c-gym)">
-        <div class="card-head"><span class="gname">Gym</span><span class="c-avg" id="avgGym" title="Sessions per cycle"></span></div>
+        <div class="card-head"><span class="gname">Gym</span><span class="c-avg" id="avgGym" title="Sessions per cycle · per week"></span></div>
         <div class="rite gymrow" id="gymRow0" data-n="0">
           <button type="button" class="box" role="checkbox" aria-checked="false" aria-label="Gym session 1">
             <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.4 L5.6 10.4 L11.5 3.8" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1211,7 +1211,7 @@ html.lkm .wh{overflow:hidden}
         </div>
       </div>
       <div class="card" id="suppCard" style="--hue:var(--c-supp)">
-        <div class="card-head"><span class="gname">Supplements</span><span class="c-avg" id="avgFiber" title="Days with fiber"></span></div>
+        <div class="card-head"><span class="gname">Supplements</span></div>
       </div>
       <div class="card" id="careCard" style="--hue:var(--c-care)">
         <div class="card-head"><span class="gname">Rest &amp; care</span></div>
@@ -1380,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.04-2346";
+  var APP_BUILD="2026.12.04-2354";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -2393,6 +2393,7 @@ html.lkm .wh{overflow:hidden}
   }
   function renderXen(){
     if(VIEW==="xen") xenSubtitle();
+    try{ renderAvgs(); }catch(_){}
     /* the week's three sessions: any of them on any day, one a day; a done one shows its day */
     var glog=gymWeekLog(), gtoday=dayKey(), gfree=!state.day.gym && glog.indexOf(null)>=0;
     document.getElementById("gymRest").hidden=true;
@@ -2419,10 +2420,11 @@ html.lkm .wh{overflow:hidden}
         row.querySelector(".box").setAttribute("aria-checked", wd ? "true" : "false");
         row.dataset.state = sh ? "sealed" : "open";
         row.querySelector(".box").setAttribute("aria-disabled", sh ? "true" : "false");
-        row.querySelector(".win").textContent = wd ? (wd===dayKey() ? "today" : WD_SHORT[wday(wd)]) : (wk.owed ? "today" : "this week");
+        row.querySelector(".win").textContent = AVG_H[h.k] || "";
         return;
       }
       row.dataset.done=on?"1":"0";
+      if(h.card==="supp") row.querySelector(".win").textContent = AVG_H[h.k] || h.when;
       row.querySelector(".box").setAttribute("aria-checked", on?"true":"false");
       var st = !isDue(h) ? "awaiting" : habState(h);          /* not owed today: shown, but locked */
       if(st){ row.dataset.state=st; row.querySelector(".box").setAttribute("aria-disabled", st==="open"?"false":"true"); }
@@ -7770,10 +7772,31 @@ html.lkm .wh{overflow:hidden}
     avgSet("avgDep","Avg", avgFmt(avgOf(function(k,r){ return deps(r.xr); }, keys)));
     /* gym sessions per cycle, over the cycles already finished */
     var nc=Math.floor(keys.length/CY_LEN), gs=0; keys.slice(0,nc*CY_LEN).forEach(function(k){ var r=rec(k); if(r && r.gym) gs++; });
-    avgSet("avgGym","Avg", nc ? avgFmt(gs/nc) : "—");
-    var fib=HABITS.filter(function(x){ return x.k==="fiber"; })[0];
-    var fk=keys.filter(function(k){ return !fib || isDue(fib,k); }), fp=avgOf(function(k,r){ return r.habits && r.habits.fiber ? 1 : 0; }, fk);
-    avgSet("avgFiber","Fiber", fp==null ? "—" : Math.round(fp*100)+"%");
+    var gwk=avgWeeks(CL_START), gw=avgWeekly(gwk, function(r){ return r.gym; }, 7);
+    var ge=document.getElementById("avgGym");
+    if(ge) ge.innerHTML='Avg<b>'+(nc ? avgFmt(gs/nc) : "—")+'</b>/cy<b>'+(gw==null ? "—" : avgFmt(gw))+'</b>/wk';
+    /* each supplement and maintenance item, in its row: daily ones as the share of days owed,
+       weekly ones as times a week, over the weeks already finished since the weekly rule (or since they began) */
+    AVG_H={};
+    HABITS.forEach(function(h){
+      if(h.card!=="supp" && h.card!=="maint") return;
+      if(h.weekly || h.card==="maint"){
+        var from=[CL_START, h.since||"", h.weekly ? WEEK_FROM : ""].sort().pop();
+        var v=avgWeekly(avgWeeks(from), function(r){ return r.habits && r.habits[h.k]; }, 1);
+        AVG_H[h.k] = v==null ? "—" : avgFmt(v)+"/wk";
+      } else {
+        var dk=keys.filter(function(k){ return isDue(h,k); }), p=avgOf(function(k,r){ return r.habits && r.habits[h.k] ? 1 : 0; }, dk);
+        AVG_H[h.k] = p==null ? "—" : Math.round(p*100)+"%";
+      }
+    });
+  }
+  var AVG_H={};
+  /* the finished weeks (Saturday to Friday) from the first whole one on or after `from`, and a weekly average over them */
+  function avgWeeks(from){ var out=[], w=weekStart(from), t=dayKey(); if(w<from) w=keyAdd(w,7);   /* whole weeks only */ while(keyAdd(w,6)<t && out.length<600){ out.push(w); w=keyAdd(w,7); } return out; }
+  function avgWeekly(weeks, done, cap){
+    if(!weeks.length) return null; var n=0;
+    weeks.forEach(function(w){ var c=0; for(var i=0;i<7;i++){ var k=keyAdd(w,i); if(k<CL_START) continue; var r=rec(k); if(r && done(r)) c++; } n+=Math.min(cap,c); });
+    return n/weeks.length;
   }
   function renderTop(){
     var e=document.getElementById("viewPct"); if(!e || !state) return;
