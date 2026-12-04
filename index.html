@@ -1380,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.04-2332";
+  var APP_BUILD="2026.12.04-2346";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -1453,7 +1453,7 @@ html.lkm .wh{overflow:hidden}
   function gymDoneOn(k){ var r=rec(k); return !!(r && r.gym); }
   function gymWk(k){ return wkInfo(k, GYM_WEEK, gymDoneOn); }
   function habDoneOn(h){ return function(k){ var r=rec(k); return !!(r && r.habits && r.habits[h.k]); }; }
-  function isWeekly(h,k){ return h.card==="maint" && (k||dayKey())>=WEEK_FROM; }
+  function isWeekly(h,k){ return (h.card==="maint" || !!h.weekly) && (k||dayKey())>=WEEK_FROM; }
   function habWeekDay(h,k){ var t=k||dayKey(), f=habDoneOn(h); return weekDays(t).filter(function(x){ return x<=t && f(x); })[0]||null; }
   /* which of the three sessions was done on which day this week (day.gymS keeps the choice, as a string) */
   function gymWeekLog(k){
@@ -1470,7 +1470,7 @@ html.lkm .wh{overflow:hidden}
     {k:"mvom", card:"supp", name:"Multivitamin & Omega 3", when:"after lunch"},
     {k:"cre",  card:"supp", name:"Creatine & whey",  when:"evening"},
     {k:"fiber",card:"supp", name:"Fiber",            when:"daily", since:"2026-11-11"},
-    {k:"d3",   card:"supp", name:"D3 50,000",        when:"1st",  monthly:true},
+    {k:"d3",   card:"supp", name:"D3 50,000",        when:"weekly", monthly:true, weekly:true},   /* monthly (the 1st) only before WEEK_FROM */
     {k:"skin", card:"care", name:"Skin & Hair routine", when:"once a day"},
     {k:"bed",  card:"care", name:"To bed",           when:"23:30",       at:23*60+30, before:60, after:0, hide:true},   /* set by the sleep times */
     {k:"wake", card:"care", name:"Awake",            when:"08:00",       at:8*60,     before:0,  after:60, hide:true},
@@ -4205,7 +4205,7 @@ html.lkm .wh{overflow:hidden}
        gymDue, gymName, gym today is a gym day, its session ("Quads"...), done
        core, coreRunning    Core done today; Core counting down now
        mv, cre              Multivitamin & Omega 3, Creatine & whey taken
-       d3Due, d3            the 1st of the month, D3 taken
+       d3Due, d3            D3 owed today (the week can't wait) or taken today; D3 taken
        skin, bed, wake      Skin & Hair routine, To bed (23:30), Awake (08:00)
        maintName, maint     today's maintenance ("Car", "Outfit", "Room & appliances") or "", done
        sealed               checkups sealed, 0-3
@@ -4649,7 +4649,7 @@ html.lkm .wh{overflow:hidden}
       gymNext: (function(){ var i=gymWeekLog(today).indexOf(null); return i<0 ? "" : GYM_NAMES[i]; })(),
       mleft: mleft, wdl: gw.daysLeft,
       core: !!state.day.core, coreRunning: !!CORE.run,
-      mv: !!h.mvom, cre: !!h.cre, fiber: !!h.fiber, d3Due: isFirst(today), d3: !!h.d3,
+      mv: !!h.mvom, cre: !!h.cre, fiber: !!h.fiber, d3Due: isDue(HABITS.filter(function(x){ return x.k==="d3"; })[0], today), d3: !!h.d3,
       skin: !!h.skin, bed: !!h.bed, wake: !!h.wake, sleepQ: today>=SLEEP_SINCE ? (slpQ(today)||0) : null,
       maintName: mt ? mt.name : "", maint: mt ? !!h[mt.k] : false, sl: sleepRead(m),
       sealed: CHECKUPS.filter(function(c){ return hcCover(c,today); }).length,
@@ -4800,8 +4800,8 @@ html.lkm .wh{overflow:hidden}
         "{cs}-day Core streak. Keep it.","Every day for {cs} days. That's how order is built.","{cs} days of Core. Strong.","The Core run is {cs} days. Don't break it."],
       hc_expiring:["{hc} runs out in {hcd} days. Book it now.","The seal on {hc} ends soon: {hcd} days.",
         "{hcd} days until {hc} is unsealed. Plan it.","{hc} expires in {hcd} days. Order includes the doctor.","Don't let {hc} lapse. {hcd} days left.","{hc}: {hcd} days. Book it this week."],
-      d3_day:["The 1st of the month: D3 today.","D3 day. Don't let the month start without it.",
-        "Monthly law: D3, today.","It's the 1st. Take the D3.","D3 is due today. One pill, one month.","Start the month correctly: D3."],
+      d3_day:["D3 today. The week ends without it otherwise.","Last day of the week: the D3 is still owed.",
+        "Weekly law: D3, today.","The week's D3 hasn't been taken. Take it now.","D3 is due today. One pill, one week.","Close the week correctly: D3."],
       water_week:["Your water this week averages {wa}. Low. Today, fix the pattern.","A dry week: {wa} a day on average. Drink now.",
         "Seven days of too little water. Start the correction.","The week's water is short. Fourteen today.","Average {wa} this week. The body notices.","Water has been weak all week. Not today."]
     },
