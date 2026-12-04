@@ -1380,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.04-2354";
+  var APP_BUILD="2026.12.05-0000";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -2401,7 +2401,7 @@ html.lkm .wh{overflow:hidden}
       var gr=document.getElementById("gymRow"+gn), gb=gr.querySelector(".box"), gk=glog[gn], on=!!gk;
       var gst = on ? (gk===gtoday ? "open" : "sealed") : (gfree ? "open" : "awaiting");
       gr.querySelector(".rname").innerHTML=gymName(gn);
-      gr.querySelector(".win").textContent = on ? (gk===gtoday ? "today" : WD_SHORT[wday(gk)]) : "";
+      gr.querySelector(".win").textContent = AVG_G[gn] || "";
       gr.dataset.state = gst;
       gr.dataset.done = on ? "1" : "0";
       gb.setAttribute("aria-disabled", gst==="open" ? "false" : "true");
@@ -7760,6 +7760,7 @@ html.lkm .wh{overflow:hidden}
      Averages run over every finished day since Cluster 1 began (today joins once it is over). */
   function avgSpan(){ var out=[], k=CL_START, t=dayKey(); while(k<t && out.length<4000){ out.push(k); k=keyAdd(k,1); } return out; }
   function avgOf(fn, keys){ keys=keys||avgSpan(); if(!keys.length) return null; var n=0; keys.forEach(function(k){ n+=fn(k, rec(k)||{}); }); return n/keys.length; }
+  function avgFmt2(v){ return v==null ? "—" : String(Math.round(v*100)/100); }
   function avgFmt(v){ return v==null ? "—" : String(Math.round(v*10)/10); }
   function avgSet(id, label, val){ var e=document.getElementById(id); if(e) e.innerHTML=label+'<b>'+val+'</b>'; }
   var AVG_MARK="";
@@ -7773,6 +7774,8 @@ html.lkm .wh{overflow:hidden}
     /* gym sessions per cycle, over the cycles already finished */
     var nc=Math.floor(keys.length/CY_LEN), gs=0; keys.slice(0,nc*CY_LEN).forEach(function(k){ var r=rec(k); if(r && r.gym) gs++; });
     var gwk=avgWeeks(CL_START), gw=avgWeekly(gwk, function(r){ return r.gym; }, 7);
+    /* each session type, times a week over the finished whole weeks (which type a day was: day.gymS, or its fixed weekday before) */
+    AVG_G=[0,1,2].map(function(n){ if(!gwk.length) return "—"; var c=0; gwk.forEach(function(w){ if(gymWeekLog(keyAdd(w,6))[n]) c++; }); return avgFmt2(c/gwk.length)+"/wk"; });
     var ge=document.getElementById("avgGym");
     if(ge) ge.innerHTML='Avg<b>'+(nc ? avgFmt(gs/nc) : "—")+'</b>/cy<b>'+(gw==null ? "—" : avgFmt(gw))+'</b>/wk';
     /* each supplement and maintenance item, in its row: daily ones as the share of days owed,
@@ -7783,14 +7786,14 @@ html.lkm .wh{overflow:hidden}
       if(h.weekly || h.card==="maint"){
         var from=[CL_START, h.since||"", h.weekly ? WEEK_FROM : ""].sort().pop();
         var v=avgWeekly(avgWeeks(from), function(r){ return r.habits && r.habits[h.k]; }, 1);
-        AVG_H[h.k] = v==null ? "—" : avgFmt(v)+"/wk";
+        AVG_H[h.k] = v==null ? "—" : avgFmt2(v)+"/wk";
       } else {
         var dk=keys.filter(function(k){ return isDue(h,k); }), p=avgOf(function(k,r){ return r.habits && r.habits[h.k] ? 1 : 0; }, dk);
-        AVG_H[h.k] = p==null ? "—" : Math.round(p*100)+"%";
+        AVG_H[h.k] = p==null ? "—" : avgFmt2(p)+"/d";
       }
     });
   }
-  var AVG_H={};
+  var AVG_H={}, AVG_G=["","",""];
   /* the finished weeks (Saturday to Friday) from the first whole one on or after `from`, and a weekly average over them */
   function avgWeeks(from){ var out=[], w=weekStart(from), t=dayKey(); if(w<from) w=keyAdd(w,7);   /* whole weeks only */ while(keyAdd(w,6)<t && out.length<600){ out.push(w); w=keyAdd(w,7); } return out; }
   function avgWeekly(weeks, done, cap){
