@@ -1380,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.05-0005";
+  var APP_BUILD="2026.12.19-1230";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -5711,7 +5711,6 @@ html.lkm .wh{overflow:hidden}
       I("o4","outfit","Torso","Home wear","Domestic Outfit"),
       I("o5","outfit","Torso","Training wear","Gym Outfit"),
       I("o6","outfit","Intimate","Underwear","Underwear"),
-      I("o7","outfit","Intimate","Intimates","Intimate Feminine Outfit"),
       I("o8","outfit","Legs","Pants","Pants"),
       I("o9","outfit","Feet","Socks","Socks"),
       I("o10","outfit","Feet","Everyday shoes","Shoes"),
@@ -5725,6 +5724,9 @@ html.lkm .wh{overflow:hidden}
   }
   function whData(){
     if(!state.wh || !Array.isArray(state.wh.items)) state.wh=whSeed();
+    /* Intimates (Intimate Feminine Outfit) was taken out of the warehouse: removed once, then synced as deleted */
+    var drop=function(x){ return x && (x.id==="o7" || /feminine/i.test(String(x.name||""))); };
+    if(state.wh.items.some(drop)){ state.wh.items=state.wh.items.filter(function(x){ return !drop(x); }); setTimeout(function(){ try{ actNow(); save(); }catch(_){} },0); }
     return state.wh;
   }
   /* the status as it stands today: the stock, counted down by the monthly use since it was entered */
