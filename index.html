@@ -1380,7 +1380,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.19-1230";
+  var APP_BUILD="2026.12.24-0353";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -8445,7 +8445,8 @@ html.lkm .wh{overflow:hidden}
       ask("Disconnect Google Drive?", "This device stops syncing. Your record stays here, and the copy in your Drive stays there for your other devices.", "Disconnect",
         function(){
           clearTimeout(GD.t); GD.token=null; GD.exp=0; GD.fileId=null;
-          ["dial.gd.linked","dial.gd.token","dial.gd.at"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+          GD.seen=null; GD.sent=null; GD.tap=false; GD.hold=0;
+          ["dial.gd.linked","dial.gd.token","dial.gd.at","dial.gd.hint"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
           gdUi("off"); toast("Google Drive disconnected.");
         });
     });
@@ -8459,15 +8460,19 @@ html.lkm .wh{overflow:hidden}
     }
     document.addEventListener("visibilitychange",function(){
       if(document.hidden){ if(GD.t){ clearTimeout(GD.t); GD.t=0; gdSync(false,"leave"); } return; }   /* leaving: send what's waiting */
-      if(gdLinked() && Date.now()-(+(lsGet("dial.gd.at")||0))>30000) gdSync(false);       /* back: take what other devices sent */
+      GD.hold=0; if(gdLinked()) gdSoon(300);                                              /* back: take what other devices sent */
     });
+    /* every touch sends what's new, and looks for what another device sent; the page never waits for it */
+    document.addEventListener("pointerup", function(){ UI_DOWN=0; gdTouch(); }, true);
+    document.addEventListener("pointercancel", function(){ UI_DOWN=0; }, true);
+    document.addEventListener("click", gdTap);
   }
 
   /* ---------- Google Drive: the record online ----------
      The record also lives in the owner's own Google Drive, in the app's hidden folder (scope
      drive.appdata: the app sees nothing else there), as the-ritual.json. Every device that
-     connects compares, a few seconds after each record, when the app opens and when it comes
-     back to the front. Nothing is merged: the device holding the newest record wins whole.
+     connects compares, a second or so after each touch, when the app opens and when it comes
+     back to the front, without holding the page up. Nothing is merged: the device holding the newest record wins whole.
      If the file's last record is newer than this device's, this device takes the file and
      loses its own (kept once as dial.before); if this device's is newer, it writes the file.
      Connecting or syncing is not a record, so a new device always takes what's online.
@@ -8476,8 +8481,9 @@ html.lkm .wh{overflow:hidden}
      The web asks Google through its sign-in script (a tap is needed when the hour-long
      sign-in runs out); the Android app signs in and talks to Drive natively, silently. */
   var GD_CLIENT="63396757473-qbt9ubfll5dec1cb49j25othnjvbfr69.apps.googleusercontent.com";
-  var GD_SCOPE="https://www.googleapis.com/auth/drive.appdata", GD_FILE="the-ritual.json", GD_API="https://www.googleapis.com";
-  var GD={token:null, exp:0, fileId:null, busy:false, again:false, state:"off", t:0, seq:0, cb:{}, authCb:null, client:null, gis:0, gisCb:[]};
+  var GD_SCOPE="https://www.googleapis.com/auth/drive.appdata", GD_FILE="the-ritual.json", GD_API="https://www.googleapis.com", GD_AUTH="https://accounts.google.com/o/oauth2/v2/auth";
+  var GD={token:null, exp:0, fileId:null, busy:false, again:false, state:"off", t:0, seq:0, cb:{}, authCb:null, client:null, gis:0, gisCb:[],
+    seen:null, sent:null, peek:null, last:0, hold:0, fails:0, noAuth:0, silent:null, noSilent:0, tap:false, tapAt:0, bad:null, first:0, later:false, told:null};
   /* ---------- Sync by merging, not by replacing ----------
      Every save stamps what changed since the last save, field by field: in each day record
      (r._t["checks.arexia"], r._t["water"], ...) and at the top of the record (state._t["sleep"],
@@ -9006,12 +9012,12 @@ html.lkm .wh{overflow:hidden}
   function jnStale(){ var d=jnDirty(); return !!d && gdLinked() && Date.now()-d>6*3600000; }
   function jvStart(){
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function(p){ if(!p) return navigator.storage.persist(); }).catch(function(){}); }catch(e){}
-    window.addEventListener("online", function(){ renderDrive(); if(gdLinked()) gdSoon(); });
+    window.addEventListener("online", function(){ GD.hold=0; renderDrive(); if(gdLinked()) gdSoon(); });
     window.addEventListener("offline", function(){ renderDrive(); });
     setInterval(function(){
       if(document.hidden || !gdLinked() || !jnDirty() || navigator.onLine===false || GD.busy || GD.t || RESTORING) return;
       gdSync(false);
-    }, 5*60000);
+    }, 60000);
     setTimeout(jvSoon, 3000);
     document.addEventListener("visibilitychange", function(){ if(document.hidden && !RESTORING) jvPut("hide"); });
     window.addEventListener("pagehide", function(){ if(!RESTORING) jvPut("hide"); });
@@ -9089,8 +9095,8 @@ html.lkm .wh{overflow:hidden}
       syncPush({k:"merge", l:actL, d:actD, toL:toL, toD:toD, hlc:+(lsGet("dial.hlc")||0), ch:out});
     }catch(_){}
   }
-  function gdPayload(){
-    var o=vaultPack(); o.app="the-ritual"; o.v=2; o.act=actTime(); o.savedAt=Date.now();
+  function gdPayload(M){
+    var o=vaultPack(); o.data[KEY]=JSON.stringify(M||state); o.app="the-ritual"; o.v=2; o.act=actTime(); o.savedAt=Date.now();
     return JSON.stringify(o);
   }
   function gdParse(R){
@@ -9150,35 +9156,52 @@ html.lkm .wh{overflow:hidden}
     if(why==="web:popup_failed_to_open") return "The browser blocked Google's sign-in window. Allow pop-ups for this site.";
     if(why.indexOf("web:")===0) return "Google sign-in failed ("+why.slice(4)+").";
     if(why.indexOf("drive:")===0) return "Drive answered "+why.slice(6)+".";
-    if(why==="offline") return "No connection to Google Drive.";
+    if(/^(offline|timeout|token|stale|native|nosilent|noframe)$/.test(why)) return "No connection to Google Drive.";
     return why || "Something went wrong.";
   }
   function gdFind(){
     if(GD.fileId) return Promise.resolve(GD.fileId);
     var q=encodeURIComponent("name='"+GD_FILE+"'");
-    return gdReq("GET","/drive/v3/files?spaces=appDataFolder&q="+q+"&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc")
+    return gdReq("GET","/drive/v3/files?spaces=appDataFolder&q="+q+"&fields=files(id,modifiedTime,md5Checksum)&orderBy=modifiedTime%20desc")
       .then(gdOk).then(function(r){ var j={}; try{ j=JSON.parse(r.text||"{}"); }catch(e){}
-        GD.fileId=(j.files && j.files[0] && j.files[0].id) || null; return GD.fileId; });
+        GD.fileId=(j.files && j.files[0] && j.files[0].id) || null; GD.peek=(j.files && j.files[0] && j.files[0].md5Checksum) || null; return GD.fileId; });
   }
   function gdPull(){
     return gdFind().then(function(id){
       if(!id) return null;
       return gdReq("GET","/drive/v3/files/"+id+"?alt=media").then(function(r){
-        if(r.status===404){ GD.fileId=null; return null; }
+        if(r.status===404){ GD.fileId=null; GD.seen=null; return null; }
         gdOk(r); try{ return JSON.parse(r.text); }catch(e){ return null; }
       });
     });
   }
-  function gdPush(){ var d0=lsGet("dial.gd.dirty"); return gdPush0().then(function(r){ jnClean(d0); renderDrive(); return r; }); }
-  function gdPush0(){
-    var body=gdPayload();
+  function gdPush(M){
+    var h=gdHash(M||state);
+    return gdPush0(M).then(function(r){ GD.sent=h; gdClean(); renderDrive(); return r; });
+  }
+  /* a fingerprint of a record; the unsynced note goes only when what's here is what Drive has */
+  function gdHash(st){ var t=sStr(st); return t.length+":"+jnHash(t); }
+  function gdChanged(){ return GD.sent===null || gdHash(state)!==GD.sent; }
+  function gdClean(){ if(!gdChanged()) jnClean(lsGet("dial.gd.dirty")); else lsSet("dial.gd.dirty", String(Date.now())); }
+  /* is Drive's file still the one this device last saw? a few bytes instead of the whole file */
+  function gdPeek(){
+    GD.peek=null;
+    if(!GD.fileId || !GD.seen) return Promise.resolve(false);
+    return gdReq("GET","/drive/v3/files/"+GD.fileId+"?fields=id,md5Checksum").then(function(r){
+      if(r.status===404){ GD.fileId=null; GD.seen=null; return false; }
+      gdOk(r); var j={}; try{ j=JSON.parse(r.text||"{}"); }catch(e){}
+      GD.peek=j.md5Checksum||null; return !!GD.peek && GD.peek===GD.seen;
+    });
+  }
+  function gdSaw(r){ var j={}; try{ j=JSON.parse(r.text||"{}"); }catch(e){} if(j.id) GD.fileId=j.id; GD.seen=j.md5Checksum||null; return r; }
+  function gdPush0(M){
+    var body=gdPayload(M);
     return gdFind().then(function(id){
-      if(id) return gdReq("PATCH","/upload/drive/v3/files/"+id+"?uploadType=media","application/json",body).then(gdOk);
+      if(id) return gdReq("PATCH","/upload/drive/v3/files/"+id+"?uploadType=media&fields=id,md5Checksum","application/json",body).then(gdOk).then(gdSaw);
       var b="rt"+Math.random().toString(36).slice(2);
       var multi="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:GD_FILE, parents:["appDataFolder"]})+
         "\r\n--"+b+"\r\nContent-Type: application/json\r\n\r\n"+body+"\r\n--"+b+"--";
-      return gdReq("POST","/upload/drive/v3/files?uploadType=multipart&fields=id","multipart/related; boundary="+b,multi).then(gdOk)
-        .then(function(r){ try{ GD.fileId=JSON.parse(r.text).id || null; }catch(e){} });
+      return gdReq("POST","/upload/drive/v3/files?uploadType=multipart&fields=id,md5Checksum","multipart/related; boundary="+b,multi).then(gdOk).then(gdSaw);
     });
   }
 
@@ -9202,12 +9225,33 @@ html.lkm .wh{overflow:hidden}
     sc.onload=function(){ flush(gdGisReady()); }; sc.onerror=function(){ sc.remove(); flush(false); };
     document.head.appendChild(sc);
   }
+  /* A sign-in lasts about an hour. It is renewed without the owner: on the phone by Google Play services;
+     on the web in a hidden frame (drive.html), or, where Google doesn't allow that, by a window that opens and
+     shuts by itself on the next click. Only Google saying "ask the owner" counts as signed out: a dropped
+     connection, a slow VPN or a stale token is waited out and tried again on the next touch. */
+  function gdAsk(why){ return /^(consent|scope|cancelled|api:4\b|api:5\b|api:6\b|web:(login_required|consent_required|interaction_required|account_selection_required|access_denied|invalid_grant))/.test(String(why||"")); }
   function gdAuth(interactive, done){
-    if(gdValid()){ done(true); return; }
+    if(gdValid()){
+      if(!gdNative() && GD.exp-Date.now()<300000) gdSilent(function(){});       /* a fresh one before this one ends */
+      done(true); return;
+    }
     var H=gdNative();
-    if(H){ GD.authCb=done; try{ H.driveAuth(!!interactive); }catch(e){ GD.authCb=null; done(false); } return; }
-    if(!interactive){ done(false); return; }
+    if(H){
+      if(GD.authCb && !interactive){ done(false,"busy"); return; }
+      var tm=0, one=function(ok,why){ clearTimeout(tm); if(GD.authCb===one) GD.authCb=null; if(done){ var f=done; done=null; f(ok,why); } };
+      GD.authCb=one;
+      if(!interactive) tm=setTimeout(function(){ one(false,"timeout"); }, 20000);
+      try{
+        if(GD.bad && typeof H.driveRenew==="function"){ var b=GD.bad; GD.bad=null; H.driveRenew(b, !!interactive); }
+        else H.driveAuth(!!interactive);
+      }catch(e){ one(false,"native"); }
+      return;
+    }
+    if(!interactive){ gdSilent(done); return; }
     if(!gdGisReady()){ gdGis(); toast(navigator.onLine===false ? "You're offline." : "Google sign-in is loading. Tap again in a moment."); done(false,"loading"); return; }
+    gdPopup((gdLinked() && !GD.consent) ? "" : "consent", done);
+  }
+  function gdPopup(prompt, done){
     GD.client=GD.client || google.accounts.oauth2.initTokenClient({client_id:GD_CLIENT, scope:GD_SCOPE,
       callback:function(r){
         var f=GD.authCb; GD.authCb=null;
@@ -9217,40 +9261,152 @@ html.lkm .wh{overflow:hidden}
       },
       error_callback:function(err){ var f=GD.authCb; GD.authCb=null; if(f) f(false, "web:"+((err && err.type) || "failed")); }});
     GD.authCb=done;
-    GD.client.requestAccessToken({prompt: (gdLinked() && !GD.consent) ? "" : "consent"});
+    var o={prompt:prompt}, hint=lsGet("dial.gd.hint"); if(hint) o.login_hint=hint;
+    GD.client.requestAccessToken(o);
   }
-  window.driveAuthed=function(ok, tok){ var f=GD.authCb; GD.authCb=null; if(ok && tok){ gdSetToken(tok, 3000); if(f) f(true); } else if(f) f(false, tok); };
+  /* the web's quiet renewal: Google's sign-in address in a hidden frame, prompt=none; drive.html hands the answer back */
+  function gdSilent(done){
+    if(navigator.onLine===false){ done(false,"offline"); return; }
+    if(location.protocol!=="https:" || window.top!==window || Date.now()<GD.noSilent){ done(false,"nosilent"); return; }
+    if(GD.silent){ GD.silent.push(done); return; }
+    GD.silent=[done];
+    var fr=null, tm=0, nonce=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    var end=function(ok,why){
+      if(!GD.silent) return;
+      clearTimeout(tm); window.removeEventListener("message",on); if(fr) fr.remove();
+      if(!ok) GD.noSilent=Date.now()+(why==="noframe" ? 30*60000 : 45000);
+      var l=GD.silent; GD.silent=null; l.forEach(function(f){ f(ok,why); });
+    };
+    var on=function(e){
+      if(!fr || e.source!==fr.contentWindow || e.origin!==location.origin || !e.data || typeof e.data.gdHash!=="string") return;
+      var q=new URLSearchParams(e.data.gdHash.replace(/^#/,""));
+      if(q.get("state")!==nonce) return;
+      if(q.get("access_token") && String(q.get("scope")||"").indexOf(GD_SCOPE)>=0){ if(gdLinked()) gdSetToken(q.get("access_token"), +q.get("expires_in")||3600); end(gdLinked(), "off"); }
+      else end(false, "web:"+(q.get("error")||"failed"));
+    };
+    /* an older service worker would keep drive.html as the offline page: wait until the new one is in charge */
+    var ready=(navigator.serviceWorker && navigator.serviceWorker.controller && window.caches) ? caches.has("ritual-v4") : Promise.resolve(true);
+    ready.then(function(ok){
+      if(!ok){ end(false,"nosilent"); return; }
+      window.addEventListener("message",on);
+      var o={client_id:GD_CLIENT, redirect_uri:new URL("drive.html", location.href.split("#")[0].split("?")[0]).href, response_type:"token", scope:GD_SCOPE, prompt:"none", state:nonce}, hint=lsGet("dial.gd.hint");
+      if(hint) o.login_hint=hint;
+      fr=document.createElement("iframe"); fr.setAttribute("aria-hidden","true"); fr.tabIndex=-1;
+      fr.style.cssText="position:absolute;width:0;height:0;border:0;visibility:hidden";
+      fr.onload=function(){ clearTimeout(tm); tm=setTimeout(function(){ end(false,"noframe"); }, 2500); };
+      fr.src=GD_AUTH+"?"+new URLSearchParams(o).toString();
+      document.body.appendChild(fr);
+      tm=setTimeout(function(){ end(false,"timeout"); }, 15000);
+    }, function(){ end(false,"nosilent"); });
+  }
+  /* the hidden frame isn't possible: the next click renews it, in a window that shuts by itself (computers only) */
+  function gdTap(e){
+    if(!GD.tap || gdNative() || gdValid() || !gdLinked() || GD.busy || GD.authCb || !gdGisReady() || Date.now()-GD.tapAt<300000) return;
+    if(!(window.matchMedia && matchMedia("(pointer: fine)").matches) || uiEditing()) return;
+    if(e && e.target && e.target.closest && e.target.closest("#drvBtn,input,textarea")) return;
+    GD.tapAt=Date.now();
+    gdPopup("", function(ok,why){
+      if(ok){ GD.tap=false; GD.noAuth=0; GD.hold=0; gdSync(false); return; }
+      GD.tapAt=Date.now()+30*60000; gdUi("expired");                             /* closed or refused: leave it to the Reconnect button */
+    });
+  }
+  window.driveAuthed=function(ok, tok){
+    var f=GD.authCb; GD.authCb=null;
+    if(ok && tok && tok===GD.bad){ if(f) f(false,"stale"); return; }              /* the same dead token again: not an answer */
+    if(ok && tok){ if(f || gdLinked()) gdSetToken(tok, 3000); if(f) f(true); } else if(f) f(false, tok);
+  };
 
-  /* one round: read the file, then the newer record wins whole */
-  /* the owner is in the middle of something: a sheet open, a field focused, or a touch in the last few seconds */
-  var UI_AT=0;
-  ["pointerdown","keydown","input","touchstart"].forEach(function(t){ document.addEventListener(t, function(){ UI_AT=Date.now(); }, true); });
-  function uiBusy(){
+  /* what the owner is doing: a finger on the screen, a sheet open, a field focused */
+  var UI_AT=0, UI_DOWN=0;
+  ["pointerdown","keydown","input","touchstart"].forEach(function(t){ document.addEventListener(t, function(){ UI_AT=Date.now(); if(t==="pointerdown") UI_DOWN=UI_AT; }, true); });
+  function uiEditing(){
     try{
       if(document.documentElement.classList.contains("lk")) return true;
       var a=document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     }catch(e){}
-    return Date.now()-UI_AT<6000;
+    return false;
   }
-  function gdLater(ms){ clearTimeout(GD.t); GD.t=setTimeout(function(){ GD.t=0; gdSync(false); }, ms||8000); }
+  function uiBusy(){
+    return uiEditing() || (typeof BUSY!=="undefined" && BUSY) || (typeof sw!=="undefined" && !!sw && !!sw.lock) ||
+      (UI_DOWN>0 && Date.now()-UI_DOWN<15000) || Date.now()-UI_AT<900;
+  }
+  /* sync soon after the last touch, but no later than a few seconds after the first one waiting */
+  function gdSoon(ms){
+    if(typeof GD==="undefined" || !GD || RESTORING || !gdLinked()) return;
+    var now=Date.now(); if(!GD.t || !GD.first) GD.first=now;
+    var w=Math.max(ms||1200, GD.hold-now); if(!(GD.hold>now) && !(ms>5000)) w=Math.max(0, Math.min(w, GD.first+5000-now));
+    clearTimeout(GD.t); GD.t=setTimeout(function(){ GD.t=0; GD.first=0; gdSync(false); }, w);
+  }
+  function gdNext(){ var a=GD.again; GD.again=false; if(a==="hand") gdSync(true); else if(a) gdSoon(); }     /* what was asked for meanwhile */
+  function gdTouch(){
+    if(RESTORING || document.hidden || !gdLinked()) return;
+    if(jnDirty() || !GD.sent) gdSoon();
+    else if(!GD.t) gdSoon(Math.max(1200, GD.last+10000-Date.now()));             /* nothing new here: look at Drive every ten seconds at most */
+  }
+  /* a round that couldn't reach Google: quiet, and longer apart each time */
+  function gdWait(why){
+    GD.fails++; GD.hold=Date.now()+Math.min(120000, 5000*Math.pow(2, Math.min(5,GD.fails-1)));
+    GD.why=why||"offline"; gdUi("wait");
+    if(jnDirty() && !document.hidden) gdSoon();
+  }
+  function gdWhy(why){ if(GD.told===why) return; GD.told=why; syncNote("sign-in: "+why); }     /* kept in the sync log, once each */
+  /* another device's changes, taken in place: the record is swapped between two touches and the page redrawn,
+     without starting again. A reset or a new Cluster 1 elsewhere still starts the page again. */
+  function mgLive(M, vmem, act){
+    mgKeepBefore();
+    state=M; state.day=upgrade(state.day); if(!Array.isArray(state.history)) state.history=[];
+    lsSet(KEY, JSON.stringify(state)); lsSet("dial.act", String(act));
+    if(typeof vmem==="string"){ lsSet("dial.vmem", vmem); try{ VMEM=JSON.parse(vmem)||{}; }catch(e){} }
+    jnIds(state); hlcSeen(jnMax(state)); STAMP=stampSnap(state); AVG_MARK="";
+    rollover();
+    var y=window.scrollY, all=[render, renderXen, renderXr, renderAr, renderGoals, whMenu, renderTop, planNotes];
+    if(VIEW==="cl") all.push(renderCl);
+    if(!document.getElementById("wh").hidden) all.push(whRender);
+    all.forEach(function(f){ try{ f(); }catch(e){} });
+    if(window.scrollY!==y) window.scrollTo(0,y);
+  }
+
+  /* One round. If Drive's file is the one last seen, this device's record is simply sent (or nothing is).
+     Otherwise both records meet field by field, and each side gets what it lacks. */
   function gdSync(interactive, why){
     if(RESTORING) return;
     if(!interactive && !gdLinked()) return;
-    if(!interactive && why!=="leave" && uiBusy()){ gdLater(8000); return; }
-    if(GD.busy){ GD.again=true; return; }
+    if(!interactive && why!=="leave" && GD.hold>Date.now()){ if(jnDirty()) gdSoon(); return; }
+    if(GD.busy){ GD.again = interactive ? "hand" : GD.again||true; return; }
+    if(!interactive && why!=="leave" && GD.later && uiBusy() && Date.now()-GD.last<10000){ gdSoon(2000); return; }   /* already waiting for a quiet moment */
+    if(interactive){ GD.hold=0; GD.noSilent=0; GD.told=null; }
+    if(!interactive) GD.busy=true;                         /* a quiet sign-in answers by itself; the owner's may be left open */
     gdAuth(interactive, function(ok, why){
+      if(!interactive) GD.busy=false;
+      if(!interactive && !gdLinked()) return;
       if(!ok){
         if(why==="loading") return;
-        if(!interactive || !why || why==="consent"){ gdUi(gdLinked() ? "expired" : "off"); return; }
+        if(!interactive && GD.again==="hand"){ gdNext(); return; }
+        if(!interactive){
+          if(why==="busy") return;
+          gdWhy(why||"?");
+          if(!gdNative()){                                   /* the web, once the hidden frame has said no */
+            if(why==="offline" || why==="timeout"){ gdWait(why); return; }
+            GD.tap=true; gdGis(); GD.hold=Date.now()+60000;
+            gdUi(window.matchMedia && matchMedia("(pointer: fine)").matches && !gdAsk(why) ? "wait" : "expired"); return;
+          }
+          if(gdAsk(why) && ++GD.noAuth>=3){ GD.hold=Date.now()+30000; gdUi("expired"); return; }
+          gdWait(why); return;
+        }
+        if(!why || why==="consent"){ gdUi(gdLinked() ? "expired" : "off"); return; }
         GD.why=why; gdUi("fail");
         if(why!=="cancelled" && why!=="api:16" && why!=="web:popup_closed") toast(gdExplain(why));
         return;
       }
-      GD.busy=true; gdUi("working");
+      GD.noAuth=0; GD.tap=false;
+      GD.busy=true; if(interactive) gdUi("working");
       rollover();
       var round=function(retry){
-        return gdPull().then(function(R){
-            var r=gdParse(R), mine=actTime();
+        var used=GD.token;
+        return (GD.force ? Promise.resolve(false) : gdPeek()).then(function(same){
+          if(same){ if(!gdChanged()){ gdClean(); return "same"; } return gdPush().then(function(){ return "pushed"; }); }
+          return gdPull().then(function(R){
+            var r=gdParse(R), mine=actTime(), saw=GD.peek;
             if(GD.force==="pull"){ GD.force=null; if(r){ gdApply(r); return "pulled"; } return "none"; }
             if(GD.force==="push"){ GD.force=null; return gdPush().then(function(){ return "pushed"; }); }   /* this record, as it is, everywhere */
             GD.force=null;
@@ -9258,52 +9414,80 @@ html.lkm .wh{overflow:hidden}
             /* both records meet field by field; whichever side lacks something gets it */
             var M=stateMerge(state, r.state, mine, r.act), mS=sStr(M), toLocal=mS!==sStr(state), toDrive=mS!==sStr(r.state);
             if(toLocal || toDrive) syncLog(state, r.state, M, mine, r.act, toLocal, toDrive);
-            if(!toLocal && !toDrive){ jnClean(lsGet("dial.gd.dirty")); return "same"; }
-            if(toLocal && !interactive && !document.hidden && uiBusy()){ gdLater(8000); return "later"; }
-            /* a safety catch: the same merge written here twice in two minutes means this device can't take it
-               as it is; Drive takes this device's record instead, and the round ends without reloading */
-            var mh=sStr(M).length+":"+jnHash(mS), LP=null; try{ LP=JSON.parse(lsGet("dial.gd.loop")||"null"); }catch(e){}
-            if(toLocal && LP && LP.h===mh && Date.now()-LP.t<120000){ try{ localStorage.removeItem("dial.gd.loop"); }catch(e){} syncNote("loop guard: pushed this device"); save(); return gdPush().then(function(){ return "pushed"; }); }
-            if(toLocal) lsSet("dial.gd.loop", JSON.stringify({h:mh, t:Date.now()}));
-            if(toLocal) mgWriteLocal(M, r.act>mine ? r.data["dial.vmem"] : null, Math.max(mine, r.act));
-            var done=function(){ if(!toLocal) return "pushed"; if(!toDrive) jnClean(lsGet("dial.gd.dirty")); lsSet("dial.gd.at", String(Date.now())); lsSet("dial.gd.note","merge"); appReload(); return "pulled"; };
-            return toDrive ? gdPush().then(done) : done();
-          })
-          .catch(function(e){
-            if(e && e.code===401 && retry && gdNative()){       /* the phone's sign-in ran out: ask it again, quietly, once */
-              GD.token=null; GD.exp=0;
-              return new Promise(function(res,rej){ gdAuth(false,function(ok2){ if(ok2) res(round(false)); else rej({code:401}); }); });
+            if(!toLocal && !toDrive){ GD.seen=saw; GD.sent=gdHash(state); gdClean(); return "same"; }
+            if(!toLocal) return gdPush().then(function(){ return "pushed"; });
+            /* a safety catch: the same merge taken here twice in two minutes means this device can't take it
+               as it is; Drive takes this device's record instead */
+            var mh=mS.length+":"+jnHash(mS), LP=null; try{ LP=JSON.parse(lsGet("dial.gd.loop")||"null"); }catch(e){}
+            if(LP && LP.h===mh && Date.now()-LP.t<120000){ try{ localStorage.removeItem("dial.gd.loop"); }catch(e){} syncNote("loop guard: pushed this device"); save(); return gdPush().then(function(){ return "pushed"; }); }
+            /* mid-touch, or with a sheet open: Drive gets everything now, this screen gets it at the next quiet moment */
+            if(!interactive && !document.hidden && uiBusy()){
+              return (toDrive ? gdPush(M) : Promise.resolve()).then(function(){ GD.seen=null; GD.sent=null; GD.later=true; return "later"; });
+            }
+            lsSet("dial.gd.loop", JSON.stringify({h:mh, t:Date.now()}));
+            var vm=r.act>mine ? r.data["dial.vmem"] : null, act=Math.max(mine, r.act);
+            if((+M.resetAt||0)!==(+state.resetAt||0) || (M.clStart||"")!==(state.clStart||"")){
+              mgWriteLocal(M, vm, act);
+              var done=function(){ lsSet("dial.gd.at", String(Date.now())); lsSet("dial.gd.note","merge"); appReload(); return "pulled"; };
+              return toDrive ? gdPush(M).then(done, done) : done();
+            }
+            mgLive(M, vm, act);
+            GD.seen=saw; GD.sent=gdHash(r.state);
+            if(!gdChanged()){ gdClean(); return "merged"; }
+            return gdPush().then(function(){ return "merged"; });
+          });
+        }).catch(function(e){
+            if(e && e.code===401 && retry){                    /* the sign-in ran out: ask again, quietly, once */
+              GD.bad=used; GD.token=null; GD.exp=0; try{ localStorage.removeItem("dial.gd.token"); }catch(_){}
+              return new Promise(function(res,rej){ gdAuth(false,function(ok2,w2){ if(ok2){ GD.bad=null; res(round(false)); } else rej({code:401, why:w2}); }); });
             }
             throw e;
           });
       };
       round(true).then(function(how){
+        GD.last=Date.now(); GD.fails=0; GD.hold=0; GD.told=null;
         if(how==="pulled") return;                                       /* the page is reloading */
-        if(how==="later"){ gdUi("ok"); return; }                          /* waits for a quiet moment */
-        lsSet("dial.gd.at", String(Date.now())); gdUi("ok");
-        if(interactive) toast(how==="pushed" ? "Saved to Google Drive." : how==="none" ? "There's no record in Google Drive yet." : "Already up to date with Google Drive.");
+        lsSet("dial.gd.at", String(Date.now())); gdUi("ok"); if(how!=="later") GD.later=false;
+        if(how==="later"){ gdSoon(1500); return; }                        /* waits for a quiet moment */
+        if(!gdNative() && !lsGet("dial.gd.hint")) gdHint();
+        if(jnDirty()) gdSoon();                                           /* something was recorded meanwhile */
+        if(interactive) toast(how==="pushed" ? "Saved to Google Drive." : how==="merged" ? "Merged with Google Drive." : how==="none" ? "There's no record in Google Drive yet." : "Already up to date with Google Drive.");
       }).catch(function(e){
-        var drop=function(){ GD.token=null; GD.exp=0; try{ localStorage.removeItem("dial.gd.token"); }catch(_){} };
-        if(e && e.code===401){ drop(); gdUi("expired"); return; }
+        var drop=function(){ GD.token=null; GD.exp=0; try{ localStorage.removeItem("dial.gd.token"); }catch(_){} }, code=e && !(e instanceof Error) ? +e.code||0 : 0;
+        GD.last=Date.now();
+        if(e && e.code===401){
+          drop(); gdWhy("401"+(e.why ? " "+e.why : ""));
+          if(interactive || gdAsk(e.why)){ gdUi("expired"); if(!gdNative()) GD.tap=true; return; }
+          if(!gdNative()){ GD.tap=true; gdGis(); }
+          gdWait("token"); return;
+        }
         if(e && e.scope){ drop(); GD.consent=true; GD.why="scope"; gdUi("fail"); if(interactive) toast(gdExplain("scope")); return; }
         GD.why = !e || e instanceof Error ? (e && e.message ? "app: "+e.message : "offline") :
           (e.code ? "drive:"+e.code+(e.msg ? " \u2014 "+e.msg : "") : "offline");
+        if(!interactive && !(e instanceof Error) && (!code || code===403 || code===408 || code===429 || code>=500)){ gdWait(GD.why); return; }
+        GD.fails++; GD.hold=Date.now()+30000;
         gdUi("error"); if(interactive) toast(gdExplain(GD.why));
-      }).then(function(){ GD.busy=false; if(GD.again){ GD.again=false; gdSync(false); } });
+      }).then(function(){ GD.busy=false; gdNext(); });
     });
   }
-  function gdSoon(){ if(typeof GD==="undefined" || !GD || RESTORING || !gdLinked()) return; clearTimeout(GD.t); GD.t=setTimeout(function(){ GD.t=0; gdSync(false); }, 4000); }
+  /* whose Drive it is, so a quiet renewal needn't ask which account (kept on this device only) */
+  function gdHint(){
+    gdReq("GET","/drive/v3/about?fields=user(emailAddress)").then(function(r){
+      try{ var m=JSON.parse(r.text||"{}").user.emailAddress; if(m && gdLinked()) lsSet("dial.gd.hint", m); }catch(e){}
+    });
+  }
   function gdUi(st){ if(st) GD.state=st; renderDrive(); }
   function renderDrive(){
     var lb=document.getElementById("drvLabel"); if(!lb) return;
     var st=GD.state, at=+(lsGet("dial.gd.at")||0), linked=gdLinked(), last=at ? " · last synced "+vWhen(at) : "";
     if(!linked && st!=="working" && st!=="fail") st="off";
-    else if(linked && st==="off") st=(gdValid() || gdNative()) ? "ok" : "expired";
+    else if(linked && st==="off") st="ok";
     if(st==="fail" && !GD.why) st=linked ? "expired" : "off";
     var T={
       off:["Connect Google Drive",""],
       working:["Syncing…",""],
       ok:["Google Drive", jnNote() || (at ? "Synced "+vWhen(at) : "")],
+      wait:["Google Drive", jnNote() || (at ? "Synced "+vWhen(at) : "Waiting for Google")],
       expired:["Reconnect Google Drive", jnNote() || (at ? "Last synced "+vWhen(at) : "")],
       fail:[linked ? "Reconnect Google Drive" : "Connect Google Drive", (linked && jnNote()) || gdExplain(GD.why)],
       error:["Google Drive", jnNote() || gdExplain(GD.why)]

@@ -123,6 +123,23 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Drive refused this token: drop it from the phone's cache (Play services would hand the
+            same one back until it runs out), then ask for a fresh one. */
+        @JavascriptInterface
+        public void driveRenew(final String bad, final boolean interactive) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {                        // GoogleAuthUtil comes along with play-services-auth; looked up by name
+                        Class.forName("com.google.android.gms.auth.GoogleAuthUtil")
+                                .getMethod("clearToken", android.content.Context.class, String.class)
+                                .invoke(null, getApplicationContext(), bad);
+                    } catch (Throwable ignored) { }
+                    driveAuth(interactive);
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public void driveFetch(final String id, final String method, final String url,
                                final String type, final String body, final String token) {

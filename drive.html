@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Golden Path</title>
+<script>
+/* Google's answer to a quiet sign-in renewal lands here, in a hidden frame: hand it to the app's page (same site only). */
+if(window.parent!==window) window.parent.postMessage({gdHash:location.hash}, location.origin);
+history.replaceState(null, "", location.pathname);
+</script>
