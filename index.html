@@ -767,6 +767,19 @@ button.act.danger:hover{border-color:var(--xeron);color:var(--xeron)}
 .sx-ix{flex:0 0 auto;font-family:var(--mono);font-size:13px;color:var(--ink-3)}
 .sx-ix b{font-weight:500;color:var(--hue);margin-left:6px}
 #sessEd .sx-l{margin:18px 0 8px;font-size:12px;color:var(--ink-3)}
+.sx-lr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sx-more{height:32px;margin:0 -8px 1px 0;padding:0 8px;border:0;border-radius:var(--r-s);background:transparent;color:var(--hue);font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sx-more[hidden],.sx-tabs[hidden]{display:none}
+@media (hover:hover){ .sx-more:hover{background:rgba(255,255,255,.05)} }
+.sx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sx-tab{display:inline-flex;align-items:center;max-width:100%;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r-s);color:var(--ink-2)}
+.sx-tab button{height:30px;min-width:0;padding:0 11px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sx-tab.todo{border-style:dashed;color:var(--ink-3)}
+.sx-tab.on{border-color:var(--hue);color:var(--ink)}
+.sx-tab.on button:first-child{padding-right:4px}
+.sx-tab .x{flex:0 0 auto;width:30px;padding:0;color:var(--ink-3)}
+.sx-tab .x svg{display:block;width:14px;height:14px;margin:auto}
+.sx-s .w{margin-top:4px;font-size:12px;color:var(--ink-3)}
 .sx-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:118px;overflow-y:auto;overscroll-behavior:contain}
 .sx-chips .we-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:32px}
 .sx-chips .we-chip.on{background:var(--hue);border-color:var(--hue);color:#160a22}
@@ -1106,7 +1119,8 @@ html.lkm .wh{overflow:hidden}
 <div class="modal" id="sessEd" hidden>
   <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="sxEy">
     <div class="ge-top"><span class="ge-ey" id="sxEy"></span><span class="sx-ix" id="sxIx"></span><button type="button" class="ge-x" id="sxX" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-    <p class="sx-l">Agent</p>
+    <div class="sx-lr"><p class="sx-l" id="sxAgL">Agent</p><button type="button" class="sx-more" id="sxAlso">+ Another agent</button></div>
+    <div class="sx-tabs" id="sxTabs" role="group" aria-label="Agents in this session" hidden></div>
     <div class="sx-cb" id="sxCb"><input id="sxAg" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" enterkeyhint="done" placeholder="Choose or add" dir="auto" role="combobox" aria-label="Agent" aria-expanded="false" aria-controls="sxList"><button type="button" class="sx-dn" id="sxDn" tabindex="-1" aria-label="Show agents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="sx-list" id="sxList" role="listbox" hidden></div></div>
     <p class="sx-l">Assortment</p><div class="sx-chips" id="sxSort"></div>
     <p class="sx-l">Dimension</p>
@@ -1538,7 +1552,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.25-2351";
+  var APP_BUILD="2026.12.26-0001";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -3590,6 +3604,7 @@ html.lkm .wh{overflow:hidden}
     sess_best:["{sxi}. The highest index in the archive.","A new mark at the top: {sxi}, past {sxpb}.","{sxi}. Nothing in the records stands above it.","The old high was {sxpb}. Now it's {sxi}."],
     sess_up:["{sxi}. This agent's highest yet; it was {sxap}.","Up from {sxap} to {sxi} for this agent.","This agent's best, raised: {sxap} before, {sxi} now."],
     sess_again:["Session {sxan} with this agent. Index {sxi}.","{sxan} sessions with this agent now.","This agent's page has {sxan} entries. Index {sxi}."],
+    sess_many:["One session, {sxp} agents. The top index is {sxi}.","Logged: {sxp} agents, one session. Index {sxi} at the top.","{sxp} agents on one page. The higher index is {sxi}."],
     sess_arch:["Filed without a date. The archive holds {sxt} now.","Archived, index {sxi}. The calendar stays as it was.","An older one, on record at last. Index {sxi}."],
     sess_fix:["The archive is corrected.","Records amended.","Corrected. An honest archive is worth keeping.","Changed. The records stand as you left them."],
     bind_reset:["Stopped. Start again when you're ready.","Cancelled. The window is still open until {end}.","Fine. Begin again, properly.","Stopped. Don't wait too long."]
@@ -6843,7 +6858,7 @@ html.lkm .wh{overflow:hidden}
     ]);
     /* sessions: told as facts, some days, in the middle hours; never a prompt and never a judgment */
     var sxT=XERON_SPEC.tokens; XERON_SPEC.tokens=function(f,x,ev){
-      var t=sxT(f,x,ev), d=(ev && ev.detail)||{}, S=sxFacts(); ["sxi","sxpb","sxap","sxan"].forEach(function(k){ if(d[k]!==undefined) t[k]=d[k]; });
+      var t=sxT(f,x,ev), d=(ev && ev.detail)||{}, S=sxFacts(); ["sxi","sxpb","sxap","sxan","sxp"].forEach(function(k){ if(d[k]!==undefined) t[k]=d[k]; });
       t.sxn=word(S.n); t.sxm=word(S.m); t.sxt=S.all===1 ? "one session" : word(S.all)+" sessions"; t.sxavg=avgFmt(S.avg); t.sxgap=S.gap ? dd(S.gap) : ""; t.sxb=S.best===null ? "" : sxFmt(S.best);
       t.sxbw=S.bestAgo===1 ? "yesterday" : word(S.bestAgo||0)+" days ago"; t.sxd=word(S.days); t.sxk=word(S.fell); t.sxh = S.fell ? word(S.days-S.fell)+" of your "+word(S.days)+" session days had no breach." : "None of your "+word(S.days)+" session days had a breach."; t.sx1=S.m1===1 ? "one session" : word(S.m1)+" sessions"; t.sx2=word(S.m2);
       return t;
@@ -7275,7 +7290,7 @@ html.lkm .wh{overflow:hidden}
   }
   /* ---------- Sessions ----------
      state.sessions = [{id, d (its day, or "" for one added to the archive), t (when it was entered),
-     agent, sort (assortment), h, w, m (1-10), a (artifice, 1-10)}]. They carry no weight in any score.
+     agent, sort (assortment), h, w, m (1-10), a (artifice, 1-10), g (the session it belongs to, when more than one agent was there)}]. They carry no weight in any score.
      Index = 4H + 2W + 4M + 20·Artifice; an agent's index is the highest of their sessions. The chips
      remember every agent and assortment ever entered. A list with ids: it merges item by item, and
      Reset leaves it (an archive, like the Warehouse). */
@@ -7291,8 +7306,12 @@ html.lkm .wh{overflow:hidden}
     l=l.map(function(e){ if(e.id!==id) return e; had=true; return Object.assign({}, e, {x:v}); }); state.agents=had ? l : l.concat([{id:id, x:v}]);
   }
   function sxOf(k){ return sxList().filter(function(e){ return sxKey(e.agent)===k; }); }
-  function sxTotal(){ var seen={}, n=sxList().length; sxList().forEach(function(e){ var k=sxKey(e.agent); if(!seen[k]){ seen[k]=1; n+=sxExtra(k); } }); return n; }
-  function sxOn(d){ return sxList().filter(function(e){ return e.d===d; }).length; }
+  function sxTotal(){ var seen={}, n=sxEvents().length; sxList().forEach(function(e){ var k=sxKey(e.agent); if(!seen[k]){ seen[k]=1; n+=sxExtra(k); } }); return n; }
+  /* a session with several agents is one entry an agent, joined by g (each has their own details and index).
+     It counts once on its day, in the averages and in the totals, and once for every agent in it. */
+  function sxEvents(l){ var seen={}; return (l||sxList()).filter(function(e){ var g=e.g||e.id; if(seen[g]) return false; seen[g]=1; return true; }); }
+  function sxWith(e){ return e.g ? sxList().filter(function(o){ return o.g===e.g && o.id!==e.id; }) : []; }
+  function sxOn(d){ return sxEvents(sxList().filter(function(e){ return e.d===d; })).length; }
   function sxKey(v){ return String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase(); }
   function sxMemory(f){                                    /* every value entered so far, the latest first */
     var seen={}, out=[]; sxList().slice().sort(function(a,b){ return (b.t||0)-(a.t||0); }).forEach(function(e){ var k=sxKey(e[f]); if(k && !seen[k]){ seen[k]=1; out.push(e[f]); } }); return out;
@@ -7302,7 +7321,7 @@ html.lkm .wh{overflow:hidden}
     var i=v.indexOf("."); return i<0 ? v : v.slice(0,i+1)+v.slice(i+1).replace(/\./g,"");
   }
   function sxStrip(){
-    var days=lastDays(XS_COL), by={}, n=0; sxList().forEach(function(e){ if(e.d) by[e.d]=(by[e.d]||0)+1; }); days.forEach(function(d){ n+=by[d]||0; });
+    var days=lastDays(XS_COL), by={}, n=0; sxEvents().forEach(function(e){ if(e.d) by[e.d]=(by[e.d]||0)+1; }); days.forEach(function(d){ n+=by[d]||0; });
     setText("sxToday", by[dayKey()]||0); setText("sx64", n); setText("sxRecN", sxList().length ? plural(sxMemory("agent").length,"agent")+" · "+plural(sxTotal(),"session") : "");
     var from=xrDays()[0].date, all=0; Object.keys(by).forEach(function(d){ if(d>=from && d<=dayKey()) all+=by[d]; });
     var mo=Math.max(1, (dayNum(dayKey())-dayNum(from)+1)/30.44), av=document.getElementById("avgSess"); av.innerHTML='Avg<b>'+avgFmt(all/mo)+'</b>/mo';
@@ -7312,13 +7331,32 @@ html.lkm .wh{overflow:hidden}
   /* the sheet: a new session (today's, or for the archive, without a day), or one to correct */
   function sxEdit(id, archive, agent){
     var e=id ? sxList().filter(function(x){ return x.id===id; })[0] : null; if(id && !e) return;
-    SX.ed = e ? {id:e.id, d:e.d, agent:e.agent, sort:e.sort, h:String(e.h), w:String(e.w), m:e.m, a:e.a} : {id:null, d:archive ? "" : dayKey(), agent:"", sort:"", h:"", w:"", m:0, a:0};
-    SX.ed.add={sort:""}; SX.ed.own={sort:[]}; SX.ed.src=null; SX.ed.from=SX.ed.agent;
+    var own={sort:[]}, all=e ? [e].concat(sxWith(e)) : [null];
+    if(e) all.sort(function(a,b){ return (a.t||0)-(b.t||0) || (a.id<b.id ? -1 : 1); });
+    SX.sid=e ? e.id : null; SX.d=e ? e.d : archive ? "" : dayKey(); SX.i=e ? all.indexOf(e) : 0;
+    SX.grp=all.map(function(x){ return sxForm(x,own); }); SX.ed=SX.grp[SX.i];
     document.getElementById("sxAg").value=SX.ed.agent; sxDrop(false);
     document.getElementById("sxEy").textContent = e ? (e.d ? fmtDay(e.d) : "Archive") : archive ? "New archive session" : "New session";
     sxPaint(); if(!e && agent) sxAgent(agent); sheetOpen("sessEd"); document.querySelector("#sessEd .sheet").scrollTop=0;
   }
-  function sxDone(){ var E=SX.ed; return !!(E && E.agent && E.sort && +E.h>0 && +E.w>0 && E.m && E.a); }
+  function sxForm(e,own){
+    var F=e ? {id:e.id, agent:e.agent, sort:e.sort, h:String(e.h), w:String(e.w), m:e.m, a:e.a} : {id:null, agent:"", sort:"", h:"", w:"", m:0, a:0};
+    F.add={sort:""}; F.own=own; F.src=null; F.from=F.agent; return F;
+  }
+  function sxFull(E){ return !!(E && E.agent && E.sort && +E.h>0 && +E.w>0 && E.m && E.a) && !sxTwice(E); }
+  function sxTwice(E){ return !!E.agent && SX.grp.some(function(o){ return o!==E && sxKey(o.agent)===sxKey(E.agent); }); }
+  function sxOpenOnes(){ return SX.grp.filter(function(E){ return !sxFull(E); }); }
+  function sxDone(){ return !!SX.ed && !sxOpenOnes().length; }
+  /* several agents: one tab each, the same fields below for the one chosen */
+  function sxTabs(){
+    var host=document.getElementById("sxTabs"), many=SX.grp.length>1; host.hidden=!many; document.getElementById("sxAgL").textContent=many ? "Agents" : "Agent"; document.getElementById("sxAlso").hidden=SX.grp.length>=8;
+    host.innerHTML=!many ? "" : SX.grp.map(function(E,i){ var on=i===SX.i; return '<span class="sx-tab'+(on ? ' on' : '')+(sxFull(E) ? '' : ' todo')+'"><button type="button" data-tab="'+i+'" aria-pressed="'+on+'" dir="auto">'+(E.agent ? goalEsc(E.agent) : "Agent "+(i+1))+'</button>'+(on ? '<button type="button" class="x" data-out="'+i+'" aria-label="Take this agent out" title="Take out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' : '')+'</span>'; }).join("");
+  }
+  function sxGo(i){
+    var n=document.querySelector("#sessEd [data-new]"); if(n) sxTyped(n);                    /* a word still being typed is kept */
+    SX.i=Math.max(0,Math.min(i,SX.grp.length-1)); SX.ed=SX.grp[SX.i]; document.getElementById("sxAg").value=SX.ed.agent; sxDrop(false); sxPaint();
+  }
+  function sxAlso(){ SX.grp.push(sxForm(null,SX.grp[0].own)); sxGo(SX.grp.length-1); document.getElementById("sxDn").click(); }
   /* each part is redrawn on its own, so a tap elsewhere while a new chip is typed never lands on nothing */
   function sxChips(f){
     var E=SX.ed, host=document.getElementById("sxSort"), html, list=E.own[f].concat(sxMemory(f).filter(function(v){ return !E.own[f].some(function(o){ return sxKey(o)===sxKey(v); }); }));
@@ -7350,17 +7388,17 @@ html.lkm .wh{overflow:hidden}
   function sxDrop(open, q){                                /* q: what is typed, to narrow the list; without it, everyone */
     var cb=document.getElementById("sxCb"), box=document.getElementById("sxList"), inp=document.getElementById("sxAg");
     cb.classList.toggle("open",!!open); box.hidden=!open; inp.setAttribute("aria-expanded",open?"true":"false"); if(!open){ inp.inputMode="text"; return; }
-    var E=SX.ed, k=sxKey(q), all=sxMemory("agent"), top={}, html="";
+    var E=SX.ed, k=sxKey(q), all=sxMemory("agent").filter(function(v){ return !SX.grp.some(function(o){ return o!==E && sxKey(o.agent)===sxKey(v); }); }), top={}, html="";
     sxList().forEach(function(e){ var a=sxKey(e.agent); top[a]=Math.max(top[a]||0, sxIndex(e)); });
     if(!all.some(function(v){ return sxKey(v)===k; })) html='<button type="button" class="new" data-new-agent="1" role="option"><span dir="auto">+ '+(k ? 'Add “'+goalEsc(String(q).trim())+'”' : 'New agent')+'</span></button>';
     all.filter(function(v){ return !k || sxKey(v).indexOf(k)>=0; }).forEach(function(v){ html+='<button type="button" role="option" class="'+(sxKey(v)===sxKey(E.agent) ? "cur" : "")+'" data-a="'+goalEsc(v).replace(/"/g,"&quot;")+'"><span dir="auto">'+goalEsc(v)+'</span><span class="ix">'+sxFmt(top[sxKey(v)])+'</span></button>'; });
     box.innerHTML=html; box.scrollTop=0;
   }
   function sxFoot(){
-    var E=SX.ed, ok=sxDone();
-    document.getElementById("sxIx").innerHTML = 'Index<b>'+(ok || (+E.h>0 && +E.w>0 && E.m && E.a) ? sxFmt(sxIndex({h:+E.h,w:+E.w,m:E.m,a:E.a})) : "—")+'</b>';
-    document.getElementById("sxBtns").innerHTML=(E.id ? '<button type="button" class="ic" data-sx="del" aria-label="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '')+
-      '<button type="button" class="pri" data-sx="save"'+(ok ? '' : ' disabled')+'>'+(E.id ? "Save" : "Add session")+'</button>';
+    var E=SX.ed, ok=sxDone(), rest=!ok && sxFull(E), n=SX.grp.length; sxTabs();
+    document.getElementById("sxIx").innerHTML = 'Index<b>'+(+E.h>0 && +E.w>0 && E.m && E.a ? sxFmt(sxIndex({h:+E.h,w:+E.w,m:E.m,a:E.a})) : "—")+'</b>';
+    document.getElementById("sxBtns").innerHTML=(SX.sid ? '<button type="button" class="ic" data-sx="del" aria-label="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '')+
+      '<button type="button" class="pri" data-sx="save"'+(ok || rest ? '' : ' disabled')+'>'+(rest ? "Next agent" : (SX.sid ? "Save" : "Add session")+(n>1 ? " · "+n+" agents" : ""))+'</button>';
   }
   function sxPick(f,v){ var E=SX.ed; E[f]=v; E.add[f]=""; sxChips(f); sxFoot(); }
   function sxTyped(inp){                                   /* a new chip: the same word, however it is typed, is the same chip */
@@ -7371,7 +7409,7 @@ html.lkm .wh{overflow:hidden}
   }
   /* what the voices read about sessions; the archive's undated ones count only toward totals and the top index */
   function sxFacts(){
-    var t=dayKey(), l=sxList(), dated=l.filter(function(e){ return e.d && e.d<=t; }), mo=t.slice(0,7), from=xrDays()[0].date, by={}, S={n:0, m:0, all:sxTotal(), dated:dated.length, best:null, bestD:""};
+    var t=dayKey(), l=sxList(), dated=sxEvents(l).filter(function(e){ return e.d && e.d<=t; }), mo=t.slice(0,7), from=xrDays()[0].date, by={}, S={n:0, m:0, all:sxTotal(), dated:dated.length, best:null, bestD:""};
     dated.forEach(function(e){ by[e.d]=(by[e.d]||0)+1; if(e.d===t) S.n++; if(e.d.slice(0,7)===mo) S.m++; });
     l.forEach(function(e){ var x=sxIndex(e); if(S.best===null || x>S.best || (x===S.best && e.d && e.d<S.bestD)){ S.best=x; S.bestD=e.d||""; } });
     var days=Object.keys(by).sort(), last=days[days.length-1];
@@ -7382,25 +7420,32 @@ html.lkm .wh{overflow:hidden}
     S.m1=cnt(m1); S.m2=cnt(m2); S.two=from<=m2+"-01";
     return S;
   }
-  function sxSay(o, d){                                     /* the entry about to be written: what kind of moment it is */
+  function sxSay(L, d){                                     /* the entry about to be written: what kind of moment it is */
+    var o=L.reduce(function(a,b){ return sxIndex(b)>sxIndex(a) ? b : a; });
     var l=sxList(), k=sxKey(o.agent), mine=l.filter(function(e){ return sxKey(e.agent)===k; }), top=function(a){ return a.reduce(function(m,e){ return Math.max(m,sxIndex(e)); },0); };
     var x=sxIndex(o), pb=top(l), ap=top(mine), n=d ? sxOn(d)+1 : 0;
-    var kind = !d ? "sess_arch" : !l.length ? "sess_first" : l.length>=3 && x>pb ? "sess_best" : !mine.length ? "sess_new" : x>ap ? "sess_up" : n>1 ? "sess_more" : mine.length>=2 && vHash(d+"|sx")%2 ? "sess_again" : "sess";
-    return [kind, {sxi:sxFmt(x), sxpb:sxFmt(pb), sxap:sxFmt(ap), sxan:mine.length+sxExtra(k)+1}];
+    var kind = !d ? "sess_arch" : !l.length ? "sess_first" : l.length>=3 && x>pb ? "sess_best" : L.length>1 ? "sess_many" : !mine.length ? "sess_new" : x>ap ? "sess_up" : n>1 ? "sess_more" : mine.length>=2 && vHash(d+"|sx")%2 ? "sess_again" : "sess";
+    return [kind, {sxi:sxFmt(x), sxpb:sxFmt(pb), sxap:sxFmt(ap), sxan:mine.length+sxExtra(k)+1, sxp:vWord(L.length)}];
   }
   function sxSave(){
-    var E=SX.ed; if(!sxDone()) return;
-    var o={agent:E.agent, sort:E.sort, h:+E.h, w:+E.w, m:E.m, a:E.a};
+    if(!SX.ed) return; var bad=sxOpenOnes(); if(bad.length){ if(sxFull(SX.ed)) sxGo(SX.grp.indexOf(bad[0])); return; }
     if(!Array.isArray(state.sessions)) state.sessions=[];
-    var say=E.id ? ["sess_fix",{}] : sxSay(o, E.d);
-    if(E.id) state.sessions=state.sessions.map(function(e){ return e.id===E.id ? Object.assign({}, e, o) : e; });
-    else state.sessions=state.sessions.concat([Object.assign({id:"x"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36), d:E.d, t:Date.now()}, o)]);
-    var from=E.id ? sxKey(E.from) : "", to=sxKey(o.agent);
-    if(from && from!==to && !sxOf(from).length){ sxSetExtra(to, sxExtra(to)+sxExtra(from)); sxSetExtra(from,0); if(SX.agent===from) SX.agent=to; }   /* their last session took another name: the count goes along */
+    var L=SX.grp.map(function(E){ return {agent:E.agent, sort:E.sort, h:+E.h, w:+E.w, m:E.m, a:E.a}; }), many=L.length>1, base=SX.sid ? sxList().filter(function(e){ return e.id===SX.sid; })[0] : null, old=base ? [base].concat(sxWith(base)) : [];
+    if(SX.sid && !base){ sxEdClose(); return; }                                                 /* removed on another device meanwhile */
+    var say=base ? ["sess_fix",{}] : sxSay(L, SX.d), now=base ? base.t : Date.now(), id=function(){ return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }, by={}, add=[], keep={};
+    var g=many ? (base && base.g) || "g"+id() : "";
+    SX.grp.forEach(function(E,i){ var o=L[i]; if(g) o.g=g; if(E.id && old.some(function(e){ return e.id===E.id; })){ by[E.id]=o; keep[E.id]=1; } else add.push(Object.assign({id:id()+i, d:SX.d, t:now+i}, o)); });
+    state.sessions=sxList().filter(function(e){ return keep[e.id] || !old.some(function(o){ return o.id===e.id; }); }).map(function(e){ if(!by[e.id]) return e; var o=Object.assign({}, e, by[e.id]); if(!g) delete o.g; return o; }).concat(add);
+    SX.grp.forEach(function(E){                              /* their last session took another name: the count goes along */
+      var from=E.id ? sxKey(E.from) : "", to=sxKey(E.agent); if(!from || from===to || sxOf(from).length) return;
+      sxSetExtra(to, sxExtra(to)+sxExtra(from)); sxSetExtra(from,0); if(SX.agent===from) SX.agent=to;
+    });
+    old.forEach(function(e){ var k=sxKey(e.agent); if(!sxOf(k).length) sxSetExtra(k,0); });
+    var gone=SX.agent!==null && !sxOf(SX.agent).length; if(gone) sxUp();
     fb("on"); sxChanged(say); sxEdClose();
   }
   function sxChanged(say){ actNow(); say=say||["sess_fix",{}]; voiceEvent("xeron",say[0],say[1]); save(); renderXrStreaks(); renderQartaq(); drawXrChart(); if(VIEW==="cl") renderCl(); sxPage(); }
-  function sxEdClose(){ SX.ed=null; sheetClose("sessEd"); }
+  function sxEdClose(){ SX.ed=null; SX.sid=null; sheetClose("sessEd"); }
   /* Records, two levels. The list: one row an agent, by index; a heading sorts by its column, chips narrow it to
      one assortment, a search box joins once there are many. An agent's own page: the count, set by hand if need
      be, and every session entered, each with its edit and remove. */
@@ -7451,7 +7496,7 @@ html.lkm .wh{overflow:hidden}
     host.innerHTML='<div class="wh-card sx-top"><div><p class="sx-k">Index</p><b class="sx-big">'+sxFmt(g.ix)+'</b></div><div><p class="sx-k" id="sxCntL">Sessions</p><div class="sx-cnt"><button type="button" class="step'+(x ? '' : ' off')+'" id="sxLess" aria-label="One less">−</button><input id="sxCnt" type="text" inputmode="numeric" autocomplete="off" maxlength="4" enterkeyhint="done" aria-labelledby="sxCntL" value="'+g.n+'"><button type="button" class="step plus" id="sxMore" aria-label="One more">+</button></div></div>'+
       (x ? '<p class="sx-x">'+g.s.length+' with details below, '+x+' counted only.</p>' : '')+'</div>'+
       '<div class="wh-card sx-l2"><h3 class="wh-gh">With details <span>'+g.s.length+'</span></h3>'+g.s.map(function(e){ var v=sxIndex(e);
-        return '<div class="sx-s" data-id="'+e.id+'"><div><p dir="auto">'+(e.d ? clDate(e.d,{month:"short",day:"numeric",year:"numeric"}) : "Archive")+' · '+goalEsc(e.sort)+'</p><p class="m"><i>H</i> '+sxFmt(e.h)+' <i>W</i> '+sxFmt(e.w)+' <i>M</i> '+e.m+' <i>A</i> '+e.a+'</p></div><span class="v'+(v===g.ix ? ' hi' : '')+'">'+sxFmt(v)+'</span><span class="sx-tl"><button type="button" data-s="edit" aria-label="Edit session" title="Edit">'+SX_PEN+'</button><button type="button" data-s="del" aria-label="Remove session" title="Remove">'+SX_BIN+'</button></span></div>'; }).join("")+'</div>'+
+        return '<div class="sx-s" data-id="'+e.id+'"><div><p dir="auto">'+(e.d ? clDate(e.d,{month:"short",day:"numeric",year:"numeric"}) : "Archive")+' · '+goalEsc(e.sort)+'</p><p class="m"><i>H</i> '+sxFmt(e.h)+' <i>W</i> '+sxFmt(e.w)+' <i>M</i> '+e.m+' <i>A</i> '+e.a+'</p>'+(sxWith(e).length ? '<p class="w" dir="auto">with '+sxWith(e).map(function(o){ return goalEsc(o.agent); }).join(", ")+'</p>' : '')+'</div><span class="v'+(v===g.ix ? ' hi' : '')+'">'+sxFmt(v)+'</span><span class="sx-tl"><button type="button" data-s="edit" aria-label="Edit session" title="Edit">'+SX_PEN+'</button><button type="button" data-s="del" aria-label="Remove session" title="Remove">'+SX_BIN+'</button></span></div>'; }).join("")+'</div>'+
       '<button type="button" class="sx-rm" data-r="del">Remove agent</button>';
   }
   /* the count as typed or stepped; the sessions entered one by one are its floor */
@@ -7461,10 +7506,12 @@ html.lkm .wh{overflow:hidden}
     if(n===was){ sxPage(); return; }
     fb("tap"); sxSetExtra(k, n-own); sxChanged();
   }
-  function sxRemove(id, then){
-    var e=sxList().filter(function(x){ return x.id===id; })[0]; if(!e) return; var k=sxKey(e.agent), last=sxOf(k).length===1;
-    ask("Remove this session?", e.agent+" · "+(e.d ? fmtDay(e.d) : "Archive")+(last ? ". It's the only one with details, so the agent goes too." : ""), "Remove", function(){
-      state.sessions=sxList().filter(function(x){ return x.id!==id; }); if(last) sxSetExtra(k,0); if(then) then(); if(last && SX.agent===k) sxUp(); sxChanged(); });
+  function sxRemove(id, then){                              /* the session goes for everyone in it; to take out one agent, edit it */
+    var e=sxList().filter(function(x){ return x.id===id; })[0]; if(!e) return; var all=[e].concat(sxWith(e)), ids={}, rest=all.slice(1).map(function(o){ return o.agent; });
+    all.forEach(function(o){ ids[o.id]=1; }); var last=all.filter(function(o){ return sxOf(sxKey(o.agent)).every(function(x){ return ids[x.id]; }); });
+    var sub=e.agent+(rest.length ? " with "+rest.join(", ") : "")+" · "+(e.d ? fmtDay(e.d) : "Archive")+(rest.length ? ". It goes for "+(rest.length===1 ? "both" : "all "+all.length)+" agents." : "")+(!last.length ? "" : rest.length ? " No other details for "+last.map(function(o){ return o.agent; }).join(", ")+", so they leave the list." : ". It's the only one with details, so the agent goes too.");
+    ask("Remove this session?", sub, "Remove", function(){
+      state.sessions=sxList().filter(function(x){ return !ids[x.id]; }); last.forEach(function(o){ sxSetExtra(sxKey(o.agent),0); }); if(then) then(); if(SX.agent!==null && !sxOf(SX.agent).length) sxUp(); sxChanged(); });
   }
   function sxRename(v){                                    /* the name is on every session of the agent; an agent already there takes them in */
     var k=SX.agent; v=String(v||"").trim().replace(/\s+/g," "); SX.ren=false; if(!v || k===null){ sxPage(); return; }
@@ -7472,13 +7519,16 @@ html.lkm .wh{overflow:hidden}
     var go=function(){
       var name=there ? there.agent : v, x=sxExtra(k); if(sxOf(k).every(function(e){ return e.agent===name; })){ sxPage(); return; }
       state.sessions=sxList().map(function(e){ return sxKey(e.agent)===k && e.agent!==name ? Object.assign({}, e, {agent:name}) : e; });
+      if(there){ var best={}; sxOf(n).forEach(function(e){ if(e.g && (!best[e.g] || sxIndex(e)>sxIndex(best[e.g]))) best[e.g]=e; });      /* both were in one session: one entry stays, the higher */
+        state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==n || !e.g || best[e.g].id===e.id; }); }
       if(n!==k){ sxSetExtra(n, (there ? sxExtra(n) : 0)+x); sxSetExtra(k,0); } SX.agent=n; sxChanged();
     };
     if(there){ sxPage(); ask("Join with "+there.agent+"?", "Both agents' sessions go under one name.", "Join", go); } else go();
   }
   function sxDrop1(k){
     var l=sxOf(k); if(!l.length) return;
-    ask("Remove "+l[0].agent+"?", plural(l.length+sxExtra(k),"session")+" will be removed too.", "Remove", function(){ state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==k; }); sxSetExtra(k,0); sxUp(); sxChanged(); });
+    var sh=l.filter(function(e){ return sxWith(e).length; }).length;
+    ask("Remove "+l[0].agent+"?", plural(l.length+sxExtra(k),"session")+" will be removed too."+(sh ? " Shared ones stay with the other agents." : ""), "Remove", function(){ state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==k; }); sxSetExtra(k,0); sxUp(); sxChanged(); });
   }
   function sxPush(){ try{ history.pushState({sx:SX.n+1},""); SX.n++; }catch(e){} }
   function sxSlide(){ var b=document.getElementById("sxBody"); b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); }
@@ -7525,7 +7575,7 @@ html.lkm .wh{overflow:hidden}
     ag.addEventListener("focus",function(){ if(!again && SX.ed) sxDrop(sxList().length>0); });
     ag.addEventListener("click",function(){ if(SX.ed && box.hidden) sxDrop(sxList().length>0); });
     ag.addEventListener("input",function(){ if(!SX.ed) return; sxAgent(ag.value,true); sxDrop(sxList().length>0, ag.value); });
-    ag.addEventListener("blur",function(){ if(again || !SX.ed) return; ag.value=SX.ed.agent; sxDrop(false); });
+    ag.addEventListener("blur",function(){ if(again || !SX.ed) return; if(sxTwice(SX.ed)){ toast(SX.ed.agent+" is already in this session."); sxAgent(""); } ag.value=SX.ed.agent; sxDrop(false); });
     ag.addEventListener("keydown",function(ev){
       var o=[].slice.call(box.children), i=o.findIndex(function(b){ return b.classList.contains("at"); });
       if(ev.key==="Enter"){ ev.preventDefault(); if(!box.hidden && i>=0) o[i].click(); else ag.blur(); }
@@ -7544,10 +7594,13 @@ html.lkm .wh{overflow:hidden}
       var E=SX.ed, t=ev.target; if(t===md){ sxEdClose(); return; } if(!E) return;
       var b=t.closest("[data-plus]"); if(b){ E.add[b.dataset.plus]=true; sxChips(b.dataset.plus); md.querySelector('[data-new="'+b.dataset.plus+'"]').focus(); return; }
       b=t.closest("[data-f]"); if(b){ fb("tap"); sxPick(b.dataset.f,b.dataset.v); return; }
+      b=t.closest("#sxAlso"); if(b){ fb("tap"); sxAlso(); return; }
+      b=t.closest("[data-out]"); if(b){ fb("tap"); var o=+b.dataset.out; SX.grp.splice(o,1); document.querySelectorAll("#sessEd [data-new]").forEach(function(x){ x.remove(); }); sxGo(o ? o-1 : 0); return; }
+      b=t.closest("[data-tab]"); if(b){ fb("tap"); sxGo(+b.dataset.tab); return; }
       b=t.closest("[data-t]"); if(b){ fb("tap"); E[b.dataset.t]=+b.dataset.n; sxTens(); sxFoot(); return; }
       b=t.closest("[data-sx]"); if(!b) return;
       if(b.dataset.sx==="save") sxSave();
-      else sxRemove(E.id, sxEdClose);
+      else sxRemove(SX.sid, sxEdClose);
     });
     /* M: a whole number, 1 to 10; a digit that would pass 10 isn't taken */
     $("sxM").addEventListener("input",function(){ if(!SX.ed) return; var v=sxNum(this.value).split(".")[0].replace(/^0+/,""); if(+v>10) v=SX.ed.m ? String(SX.ed.m) : ""; if(v!==this.value) this.value=v; SX.ed.m=+v||0; sxFoot(); });
@@ -7612,7 +7665,7 @@ html.lkm .wh{overflow:hidden}
       if(pts.length>1) svg.appendChild(el("path",{d:smoothFlat(pts),class:"cl-line",stroke:it.color,"stroke-width":it.w}));
       var z=pts[pts.length-1]; svg.appendChild(el("circle",{cx:z[0].toFixed(1),cy:z[1].toFixed(1),r:(.8+it.w).toFixed(1),fill:it.color}));
     });
-    var sxBy={}; sxList().forEach(function(e){ if(e.d) sxBy[e.d]=(sxBy[e.d]||0)+1; });       /* sessions: points on their days, not joined */
+    var sxBy={}; sxEvents().forEach(function(e){ if(e.d) sxBy[e.d]=(sxBy[e.d]||0)+1; });       /* sessions: points on their days, not joined */
     days.forEach(function(d,j){ if(sxBy[d]) svg.appendChild(el("circle",{cx:X(j).toFixed(1),cy:Y(sxBy[d]).toFixed(1),r:"3.4",fill:"var(--x-sess)",stroke:"var(--panel)","stroke-width":"1.2",class:"zs"})); });
     chartDone("zchart",svg,{W:W,padL:padL,padT:padT,plotH:plotH,step:step,days:days,info:infoXr});
     if(long && !ZSCROLL && box.clientWidth){ ZSCROLL=true; box.scrollLeft=box.scrollWidth; }
