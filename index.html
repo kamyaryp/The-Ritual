@@ -329,7 +329,7 @@ svg.dial{width:100%;max-width:450px;height:auto}
 @media (min-width:621px){ .xs-g{gap:4px} .xs-g i{border-radius:2px} }
 .zk{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}
 .zk span{display:inline-flex;align-items:center;gap:6px}
-.zk i{width:12px;height:2px;border-radius:1px;background:var(--c)}
+.zk i{width:12px;height:var(--h,2px);border-radius:1px;background:var(--c)}
 .cnt.big{flex:1 1 auto;text-align:left;font-size:30px;font-weight:500;line-height:1}
 .ar-cards .card.work{grid-column:1/-1}
 .stage-side{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
@@ -1352,7 +1352,7 @@ html.lkm .wh{overflow:hidden}
     <section class="goals-card" id="goals-xeron" data-god="xeron"></section>
     <section class="chron">
       <div class="sec-head">
-        <h2>Record</h2><div class="zk"><span style="--c:var(--x-endoin)"><i></i>Depletion</span><span style="--c:var(--x-tendoin)"><i></i>Threshold</span><span style="--c:var(--x-bind)"><i></i>Bindings</span></div>
+        <h2>Record</h2><div class="zk"><span style="--c:var(--x-endoin)"><i></i>Depletion</span><span style="--c:var(--x-tendoin);--h:1.5px"><i></i>Threshold</span><span style="--c:var(--x-bind);--h:1px"><i></i>Bindings</span></div>
       </div>
       <div class="chartbox">
         <svg class="chart" id="zchart" viewBox="0 0 700 190" aria-label="Depletions and thresholds per day"></svg>
@@ -1409,7 +1409,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.25-2236";
+  var APP_BUILD="2026.12.25-2239";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -7118,12 +7118,12 @@ html.lkm .wh{overflow:hidden}
       var lab=el("text",{x:(last ? W-padR : x).toFixed(1),y:(H-6).toFixed(1),class:"daylabel"+(last?" today":""),"text-anchor":last?"end":"middle"});
       lab.textContent=clDate(days[i],{month:"short",day:"numeric"}); svg.appendChild(lab);
     }
-    [{color:"var(--x-bind)", of:function(x,d){ return binds(d); }, w:1.6}, {color:XR[1].color, of:thrs, w:2}, {color:XR[0].color, of:deps, w:2}].forEach(function(it){   /* depletion on top */
+    [{color:"var(--x-bind)", of:function(x,d){ return binds(d); }, w:1}, {color:XR[1].color, of:thrs, w:1.5}, {color:XR[0].color, of:deps, w:2}].forEach(function(it){   /* depletion on top */
       var pts=[];
       days.forEach(function(d,j){ if(have[d]) pts.push([X(j),Y(it.of(have[d],d))]); });
       if(!pts.length) return;
       if(pts.length>1) svg.appendChild(el("path",{d:smoothFlat(pts),class:"cl-line",stroke:it.color,"stroke-width":it.w}));
-      var z=pts[pts.length-1]; svg.appendChild(el("circle",{cx:z[0].toFixed(1),cy:z[1].toFixed(1),r:"2.8",fill:it.color}));
+      var z=pts[pts.length-1]; svg.appendChild(el("circle",{cx:z[0].toFixed(1),cy:z[1].toFixed(1),r:(.8+it.w).toFixed(1),fill:it.color}));
     });
     chartDone("zchart",svg,{W:W,padL:padL,padT:padT,plotH:plotH,step:step,days:days,info:infoXr});
     if(long && !ZSCROLL && box.clientWidth){ ZSCROLL=true; box.scrollLeft=box.scrollWidth; }
