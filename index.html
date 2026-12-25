@@ -312,21 +312,20 @@ svg.dial{width:100%;max-width:450px;height:auto}
 .re-tap{margin:18px 0 0;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){ .rite-end{transition:none} }
 .xr-grid .ae-card{grid-column:1/-1}
-@media (max-width:560px){ .cards.xr-grid{grid-template-columns:1fr 1fr} }
+@media (max-width:620px){ .cards.xr-grid{grid-template-columns:minmax(0,1fr)} }
 .xr-ctr .ctr{gap:8px;min-height:0}
-/* the last 32 days, two rows of 16, oldest first, today last: white is clean, the card's colour is not */
+/* every day since the record began, 64 to a row: white is clean, the card's colour is not */
 .xs{border-top:1px solid var(--line-2);padding-top:var(--gap);display:flex;flex-direction:column;gap:9px}
 .xs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .xs-h b{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
 .xs-h .best b{color:var(--hue)}
-.xs-g{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
-.xs-g i{aspect-ratio:1;border-radius:1px;background:var(--hue)}
-.xs-g i.on{background:#fff}
-.xs-g i.none{background:var(--line-2);opacity:.6}
+.xs-g{position:relative}
+.xs-g canvas{display:block;width:100%}
+.xs-g .now{position:absolute;background:var(--hue)}
+.xs-g .now.on{background:#fff}
 /* today blinks in place: two soft blinks, then it stays lit for a moment; same size as the rest, no glow */
-@media (prefers-reduced-motion:no-preference){ .xs-g i.now{animation:xsNow 2s ease-in-out infinite} }
+@media (prefers-reduced-motion:no-preference){ .xs-g .now{animation:xsNow 2s ease-in-out infinite} }
 @keyframes xsNow{0%,44%,100%{opacity:1} 11%{opacity:.15} 22%{opacity:.95} 33%{opacity:.15}}
-@media (min-width:621px){ .xs-g{gap:4px} .xs-g i{border-radius:2px} }
 .zk{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}
 .zk span{display:inline-flex;align-items:center;gap:6px}
 .zk i{width:12px;height:var(--h,2px);border-radius:1px;background:var(--c)}
@@ -1409,7 +1408,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.25-2239";
+  var APP_BUILD="2026.12.25-2245";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -2885,18 +2884,36 @@ html.lkm .wh{overflow:hidden}
     cur = of(state.day.xr)===0 ? run : 0;
     return {cur:cur, best:best};
   }
-  /* each card's clean days: the run now, the longest ever, and the last 32 days one by one */
+  /* each card's clean days: the run now, the longest ever, and every day since the record began, 64 to a
+     row. Drawn on a canvas in whole device pixels, so all squares are exactly alike however small (only the
+     gaps give, by one pixel) and years of days cost nothing; today is a square of its own on top, to blink. */
+  var XS_COL=64, XS_RO=null;
   function renderXrStreaks(){
-    var have={}; xrDays().forEach(function(r){ have[r.date]=r.xr; });
+    var recs=xrDays(), have={}, days=[], end=dayKey(), k; recs.forEach(function(r){ have[r.date]=r.xr; });
+    for(k=recs[0].date;k<=end;k=nextKey(k)) days.push(k);
     XR.forEach(function(it){
-      var of=it.grp==="dep" ? deps : thrs, st=xrStreak(of), el=document.getElementById("xs-"+it.k), days=lastDays(32), n=0; if(!el) return;
+      var of=it.grp==="dep" ? deps : thrs, st=xrStreak(of), el=document.getElementById("xs-"+it.k); if(!el) return;
       el.querySelector(".cur").textContent=st.cur; el.querySelector(".bst").textContent=st.best;
-      Array.prototype.forEach.call(el.querySelectorAll(".xs-g i"),function(c,j){
-        var x=have[days[j]], ok=!!x && of(x)===0; if(ok) n++;
-        c.className=(!x ? "none" : ok ? "on" : "")+(j===31 ? " now" : ""); c.title=(j===31 ? "Today" : fmtDay(days[j]))+(x ? " · "+(ok ? "clean" : of(x)) : ""); });
-      el.querySelector(".xs-g").setAttribute("aria-label", n+" clean days in the last 32");
+      var g=el.querySelector(".xs-g"), c=g.firstChild, now=g.lastChild, w=g.clientWidth, n=0;
+      if(XS_RO===null && window.ResizeObserver){ XS_RO=new ResizeObserver(function(){ var e=document.getElementById("xs-d"); if(e && e.clientWidth && e.clientWidth!==XS_W) renderXrStreaks(); }); XS_RO.observe(document.getElementById("xs-d")); }
+      if(!w) return;                                                  /* another tab is open: drawn when this one is */
+      if(it===XR[0]) XS_W=el.clientWidth;
+      var D=window.devicePixelRatio||1, W=Math.round(w*D), gap=Math.max(1,Math.round(W/XS_COL*.2)), sq=Math.floor((W+gap)/XS_COL)-gap;
+      var X=function(i){ return Math.round((i%XS_COL)*(W+gap-sq-gap)/(XS_COL-1)); }, Y=function(i){ return Math.floor(i/XS_COL)*(sq+gap); };
+      var rows=Math.ceil(days.length/XS_COL), x=c.getContext("2d"), css=getComputedStyle(el), hue=css.getPropertyValue("--hue").trim()||"#E0202B", rest=css.getPropertyValue("--line").trim()||"#272523";
+      c.width=W; c.height=rows*(sq+gap)-gap; c.style.height=(c.height/D)+"px";
+      for(var i=0;i<rows*XS_COL;i++){
+        var v=i<days.length ? have[days[i]] : null, clean=!!v && of(v)===0; if(clean) n++;
+        if(i===days.length-1){ now.className="now"+(clean ? " on" : ""); now.style.left=X(i)/D+"px"; now.style.top=Y(i)/D+"px"; now.style.width=now.style.height=sq/D+"px"; continue; }
+        x.fillStyle = !v ? rest : clean ? "#fff" : hue; x.fillRect(X(i),Y(i),sq,sq);
+      }
+      g.setAttribute("aria-label", n+" clean days of "+days.length+" since the record began");
+      g.onmousemove=function(ev){ var r=c.getBoundingClientRect(), q=Math.floor((ev.clientY-r.top)*D/(sq+gap))*XS_COL+Math.min(XS_COL-1,Math.floor((ev.clientX-r.left)/r.width*XS_COL)), d=days[q], y=d && have[d];
+        g.title = d ? (q===days.length-1 ? "Today" : fmtDay(d))+(y ? " · "+(of(y) ? of(y) : "clean") : "") : ""; };
     });
   }
+  var XS_W=0;
+  window.addEventListener("resize",function(){ try{ renderXrStreaks(); }catch(_){} });
   function xrSubtitle(){
     if(dayKey()<CL_START){
       document.getElementById("holder").textContent="Recording opens with Cluster 1 · "+clDate(CL_START,{weekday:"short",month:"short",day:"numeric"});
@@ -2919,7 +2936,7 @@ html.lkm .wh{overflow:hidden}
       b[1].addEventListener("click",function(){ if(shut()) return; state.day.xr[x.k]=(state.day.xr[x.k]||0)+1; voiceEvent("xeron", x.k==="d" ? "dep" : "thr"); fb("on"); save(); renderXr(); });
       var card=document.getElementById(x.grp==="dep"?"depCard":"thrCard"); card.appendChild(row);
       var xs=document.createElement("div"); xs.className="xs"; xs.id="xs-"+x.k;
-      xs.innerHTML='<div class="xs-h"><span>Streak<b class="cur">0</b></span><span class="best">Best<b class="bst">0</b></span></div><div class="xs-g" role="img">'+Array(33).join("<i></i>")+'</div>';
+      xs.innerHTML='<div class="xs-h"><span>Streak<b class="cur">0</b></span><span class="best">Best<b class="bst">0</b></span></div><div class="xs-g" role="img"><canvas></canvas><i class="now"></i></div>';
       card.appendChild(xs);
     });
   }
