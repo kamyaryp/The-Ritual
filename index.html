@@ -314,6 +314,19 @@ svg.dial{width:100%;max-width:450px;height:auto}
 .xr-grid .ae-card{grid-column:1/-1}
 @media (max-width:560px){ .cards.xr-grid{grid-template-columns:1fr 1fr} }
 .xr-ctr .ctr{gap:8px;min-height:0}
+/* clean days: the last 32, two rows of 16, oldest first, today last */
+.xs{border-top:1px solid var(--line-2);padding-top:var(--gap);display:flex;flex-direction:column;gap:9px}
+.xs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.xs-h b{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+.xs-h .best b{color:var(--hue)}
+.xs-g{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
+.xs-g i{aspect-ratio:1;border-radius:1px;background:var(--box);opacity:.55}
+.xs-g i.on{background:var(--hue);opacity:1}
+.xs-g i.none{background:var(--line-2);opacity:.6}
+@media (min-width:621px){ .xs-h,.xs-g{max-width:269px} .xs-g{gap:3px} }
+.zk{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}
+.zk span{display:inline-flex;align-items:center;gap:6px}
+.zk i{width:12px;height:2px;border-radius:1px;background:var(--c)}
 .cnt.big{flex:1 1 auto;text-align:left;font-size:30px;font-weight:500;line-height:1}
 .ar-cards .card.work{grid-column:1/-1}
 .stage-side{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
@@ -1336,7 +1349,7 @@ html.lkm .wh{overflow:hidden}
     <section class="goals-card" id="goals-xeron" data-god="xeron"></section>
     <section class="chron">
       <div class="sec-head">
-        <h2>Record</h2>
+        <h2>Record</h2><div class="zk"><span style="--c:var(--x-endoin)"><i></i>Depletion</span><span style="--c:var(--x-tendoin)"><i></i>Threshold</span></div>
       </div>
       <div class="chartbox">
         <svg class="chart" id="zchart" viewBox="0 0 700 190" aria-label="Depletions and thresholds per day"></svg>
@@ -1393,7 +1406,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.24-0418";
+  var APP_BUILD="2026.12.25-2225";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -2857,16 +2870,29 @@ html.lkm .wh{overflow:hidden}
   }
   function dayNum(k){ return Math.round(new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)).getTime()/864e5); }
   /* clear days in a row, counting back from today; a gap in the record ends a run */
-  function xrStreak(){
+  function xrStreak(of){                                 /* of: what must be zero (depletions, unless told otherwise) */
+    of=of||deps;
     var list=xrDays(), cur=0, best=0, run=0, prev=null;
     list.forEach(function(r){
       var n=dayNum(r.date);
-      if(deps(r.xr)===0) run = (prev!==null && n===prev+1 && run>0) ? run+1 : 1;
+      if(of(r.xr)===0) run = (prev!==null && n===prev+1 && run>0) ? run+1 : 1;
       else run=0;
       best=Math.max(best,run); prev=n;
     });
-    cur = deps(state.day.xr)===0 ? run : 0;
+    cur = of(state.day.xr)===0 ? run : 0;
     return {cur:cur, best:best};
+  }
+  /* each card's clean days: the run now, the longest ever, and the last 32 days one by one */
+  function renderXrStreaks(){
+    var have={}; xrDays().forEach(function(r){ have[r.date]=r.xr; });
+    XR.forEach(function(it){
+      var of=it.grp==="dep" ? deps : thrs, st=xrStreak(of), el=document.getElementById("xs-"+it.k), days=lastDays(32), n=0; if(!el) return;
+      el.querySelector(".cur").textContent=st.cur; el.querySelector(".bst").textContent=st.best;
+      Array.prototype.forEach.call(el.querySelectorAll(".xs-g i"),function(c,j){
+        var x=have[days[j]], ok=!!x && of(x)===0; if(ok) n++;
+        c.className=!x ? "none" : ok ? "on" : ""; c.title=fmtDay(days[j])+(x ? " · "+(ok ? "clean" : of(x)) : ""); });
+      el.querySelector(".xs-g").setAttribute("aria-label", n+" clean days in the last 32");
+    });
   }
   function xrSubtitle(){
     if(dayKey()<CL_START){
@@ -2888,7 +2914,10 @@ html.lkm .wh{overflow:hidden}
       var b=row.querySelectorAll(".step");
       b[0].addEventListener("click",function(){ if(shut()) return; if(state.day.xr[x.k]>0){ state.day.xr[x.k]--; voiceEvent("xeron","undo"); fb("off"); save(); renderXr(); } });
       b[1].addEventListener("click",function(){ if(shut()) return; state.day.xr[x.k]=(state.day.xr[x.k]||0)+1; voiceEvent("xeron", x.k==="d" ? "dep" : "thr"); fb("on"); save(); renderXr(); });
-      document.getElementById(x.grp==="dep"?"depCard":"thrCard").appendChild(row);
+      var card=document.getElementById(x.grp==="dep"?"depCard":"thrCard"); card.appendChild(row);
+      var xs=document.createElement("div"); xs.className="xs"; xs.id="xs-"+x.k;
+      xs.innerHTML='<div class="xs-h"><span>Streak<b class="cur">0</b></span><span class="best">Best<b class="bst">0</b></span></div><div class="xs-g" role="img">'+Array(33).join("<i></i>")+'</div>';
+      card.appendChild(xs);
     });
   }
   /* ---------- The Voices ---------- */
@@ -7037,45 +7066,62 @@ html.lkm .wh{overflow:hidden}
     setText("zToday",deps(x));
     setText("zDeps",D);
     setText("zThrs",T);
-    renderAe();
+    renderAe(); renderXrStreaks();
     if(VIEW==="xr") xrSubtitle();
     drawXrChart();
     renderQartaq();
   }
-  /* each day: the Golden Path's day score, max(0, 100 - 25·depletions - 6.25·thresholds);
-     the bindings carry no weight, so they are in the tooltip, not the bar */
+  /* a smooth line that never swings past its points: zero stays zero (monotone cubic) */
+  function smoothFlat(p){
+    var n=p.length, d="M"+p[0][0].toFixed(1)+" "+p[0][1].toFixed(1), m=[], k=[], i;
+    if(n<2) return d;
+    for(i=0;i<n-1;i++) k.push((p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]));
+    for(i=0;i<n;i++) m.push(i===0 ? k[0] : i===n-1 ? k[n-2] : k[i-1]*k[i]<=0 ? 0 : 2*k[i-1]*k[i]/(k[i-1]+k[i]));
+    for(i=0;i<n-1;i++){ var h=(p[i+1][0]-p[i][0])/3;
+      d+="C"+(p[i][0]+h).toFixed(1)+" "+(p[i][1]+m[i]*h).toFixed(1)+" "+(p[i+1][0]-h).toFixed(1)+" "+(p[i+1][1]-m[i+1]*h).toFixed(1)+" "+p[i+1][0].toFixed(1)+" "+p[i+1][1].toFixed(1); }
+    return d;
+  }
+  /* depletions and thresholds of every day since the record began: a line each, in its card's colour.
+     All of it fits the width while a day has 3 units; a longer record scrolls sideways, today in sight */
+  var ZSCROLL=false;
   function drawXrChart(){
-    var svg=document.getElementById("zchart");
+    var svg=document.getElementById("zchart"), box=svg.parentNode;
     while(svg.firstChild) svg.removeChild(svg.firstChild);
-    var days=lastDays(SPAN);
-    /* a day counts once it is inside the cluster system, or if something was actually recorded on it */
-    var counts=function(k){ var r=rec(k); return !!r && (k>=CL_START || !isBlank(r)); };
-    var any=days.some(counts);
+    var recs=xrDays().filter(function(r){ return r.date<=dayKey(); }), have={}, any=recs.length>1 || (recs.length===1 && (deps(recs[0].xr)+thrs(recs[0].xr)>0));
+    recs.forEach(function(r){ have[r.date]=r.xr; });
     document.getElementById("zEmpty").hidden=any;
     svg.style.display=any?"block":"none";
     if(!any){ CH.zchart=null; return; }
-    var narrow=window.innerWidth<620;
-    var W=(narrow?430:700),H=190,padL=28,padR=8,padT=14,padB=22;
+    var days=[], k=recs[0].date, end=dayKey(); while(k<=end){ days.push(k); k=nextKey(k); }
+    var narrow=window.innerWidth<620, N=days.length, W0=(narrow?430:700), H=190, padL=28, padR=10, padT=14, padB=22;
+    var W=Math.max(W0, padL+padR+N*3), long=W>W0;
     svg.setAttribute("viewBox","0 0 "+W+" "+H);
-    var plotW=W-padL-padR, plotH=H-padT-padB, step=plotW/days.length, base=padT+plotH;
-    var bw=Math.max(3.5,Math.min(14,step*0.6)), every=narrow?8:4;
-    [0,50,100].forEach(function(v){
-      var y=base-(v/100)*plotH;
-      svg.appendChild(el("line",{x1:padL,y1:y.toFixed(1),x2:W-padR,y2:y.toFixed(1),class:"gridline"}));
-      var t=el("text",{x:padL-7,y:(y+3.2).toFixed(1),class:"axlabel","text-anchor":"end"}); t.textContent=v; svg.appendChild(t);
-    });
-    days.forEach(function(k,i){
-      var cx=padL+step*(i+0.5), x=cx-bw/2, r=rec(k), last=i===days.length-1;
-      if(last || (days.length-1-i)%every===0){
-        var lab=el("text",{x:cx.toFixed(1),y:(H-6).toFixed(1),class:"daylabel"+(last?" today":""),"text-anchor":"middle"});
-        lab.textContent=Number(k.slice(8,10)); svg.appendChild(lab);
-      }
-      var v=counts(k) ? DAY.xeron(k) : 0;
-      if(!v){ svg.appendChild(el("rect",{x:x.toFixed(1),y:(base-2).toFixed(1),width:bw.toFixed(1),height:2,class:"emptybar"})); return; }
-      var h=(v/100)*plotH;
-      svg.appendChild(el("rect",{x:x.toFixed(1),y:(base-h).toFixed(1),width:bw.toFixed(1),height:h.toFixed(1),fill:"var(--xeron)"}));
+    svg.style.width = long ? (100*W/W0).toFixed(2)+"%" : ""; svg.style.maxWidth = long ? "none" : ""; svg.style.aspectRatio = long ? W+"/"+H : "";
+    box.style.overflowX = long ? "auto" : "";
+    var plotW=W-padL-padR, plotH=H-padT-padB, step=plotW/N, base=padT+plotH;
+    var top=1; recs.forEach(function(r){ top=Math.max(top,deps(r.xr),thrs(r.xr)); });
+    var tick=[1,2,5,10,20,50,100].filter(function(t){ return top/t<=4; })[0]||Math.ceil(top/4); top=Math.ceil(top/tick)*tick;
+    var X=function(i){ return padL+step*(i+0.5); }, Y=function(v){ return base-(v/top)*plotH; };
+    for(var v=0;v<=top;v+=tick){
+      svg.appendChild(el("line",{x1:padL,y1:Y(v).toFixed(1),x2:W-padR,y2:Y(v).toFixed(1),class:"gridline"}));
+      var t=el("text",{x:padL-7,y:(Y(v)+3.2).toFixed(1),class:"axlabel","text-anchor":"end"}); t.textContent=v; svg.appendChild(t);
+    }
+    /* dates, evenly spaced back from today */
+    var every=Math.max(1, Math.ceil((narrow?62:74)/step));
+    for(var i=N-1;i>=0;i-=every){
+      var last=i===N-1, x=X(i); if(!last && x<padL+14) break;
+      var lab=el("text",{x:(last ? W-padR : x).toFixed(1),y:(H-6).toFixed(1),class:"daylabel"+(last?" today":""),"text-anchor":last?"end":"middle"});
+      lab.textContent=clDate(days[i],{month:"short",day:"numeric"}); svg.appendChild(lab);
+    }
+    [XR[1],XR[0]].forEach(function(it){                                  /* depletion on top */
+      var of=it.grp==="dep" ? deps : thrs, pts=[];
+      days.forEach(function(d,j){ if(have[d]) pts.push([X(j),Y(of(have[d]))]); });
+      if(!pts.length) return;
+      if(pts.length>1) svg.appendChild(el("path",{d:smoothFlat(pts),class:"cl-line",stroke:it.color,"stroke-width":"2"}));
+      var z=pts[pts.length-1]; svg.appendChild(el("circle",{cx:z[0].toFixed(1),cy:z[1].toFixed(1),r:"2.8",fill:it.color}));
     });
     chartDone("zchart",svg,{W:W,padL:padL,padT:padT,plotH:plotH,step:step,days:days,info:infoXr});
+    if(long && !ZSCROLL && box.clientWidth){ ZSCROLL=true; box.scrollLeft=box.scrollWidth; }
   }
   function infoXr(k){
     var r=rec(k);
