@@ -323,7 +323,10 @@ svg.dial{width:100%;max-width:450px;height:auto}
 .xs-g i{aspect-ratio:1;border-radius:1px;background:var(--box);opacity:.55}
 .xs-g i.on{background:var(--hue);opacity:1}
 .xs-g i.none{background:var(--line-2);opacity:.6}
-@media (min-width:621px){ .xs-h,.xs-g{max-width:269px} .xs-g{gap:3px} }
+/* today, the live one: lighter than the rest, clean or not */
+.xs-g i.now{background:var(--ink-2);opacity:1}
+.xs-g i.now.on{background:var(--hue);background:color-mix(in srgb,var(--hue) 55%,#fff)}
+@media (min-width:621px){ .xs-g{gap:4px} .xs-g i{border-radius:2px} }
 .zk{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}
 .zk span{display:inline-flex;align-items:center;gap:6px}
 .zk i{width:12px;height:2px;border-radius:1px;background:var(--c)}
@@ -1406,7 +1409,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.25-2225";
+  var APP_BUILD="2026.12.25-2229";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -2890,7 +2893,7 @@ html.lkm .wh{overflow:hidden}
       el.querySelector(".cur").textContent=st.cur; el.querySelector(".bst").textContent=st.best;
       Array.prototype.forEach.call(el.querySelectorAll(".xs-g i"),function(c,j){
         var x=have[days[j]], ok=!!x && of(x)===0; if(ok) n++;
-        c.className=!x ? "none" : ok ? "on" : ""; c.title=fmtDay(days[j])+(x ? " · "+(ok ? "clean" : of(x)) : ""); });
+        c.className=(!x ? "none" : ok ? "on" : "")+(j===31 ? " now" : ""); c.title=(j===31 ? "Today" : fmtDay(days[j]))+(x ? " · "+(ok ? "clean" : of(x)) : ""); });
       el.querySelector(".xs-g").setAttribute("aria-label", n+" clean days in the last 32");
     });
   }
