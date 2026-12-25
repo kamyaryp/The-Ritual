@@ -43,7 +43,7 @@ img{max-width:100%}
   --c-water:#22B8CF; --c-gym:#F97316; --c-supp:#A855F7; --c-care:#EC4899; --c-core:#84CC16; --c-maint:#94A3B8; --c-health:#6366F1; --c-nature:#7FB069;
   /* depletion: endo dark, in session mid, exo light; thresholds the same steps, muted */
   --x-endo:#9E0F18; --x-endoin:#E0202B; --x-exo:#FF7A7A;
-  --x-tendo:#5A2427; --x-tendoin:#8A4447; --x-texo:#BF8583;
+  --x-tendo:#5A2427; --x-tendoin:#FF9F43; --x-bind:#CFCBC2; --x-texo:#BF8583;
   --x-ae:#B3141C;
   --a-work:#38BDF8; --a-xtra:#BAE6FD; --a-exe:#2563EB; --a-sci:#60A5FA; --a-eng:#A5B4FC;
   --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -314,18 +314,17 @@ svg.dial{width:100%;max-width:450px;height:auto}
 .xr-grid .ae-card{grid-column:1/-1}
 @media (max-width:560px){ .cards.xr-grid{grid-template-columns:1fr 1fr} }
 .xr-ctr .ctr{gap:8px;min-height:0}
-/* clean days: the last 32, two rows of 16, oldest first, today last */
+/* the last 32 days, two rows of 16, oldest first, today last: white is clean, the card's colour is not */
 .xs{border-top:1px solid var(--line-2);padding-top:var(--gap);display:flex;flex-direction:column;gap:9px}
 .xs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--ink-3);white-space:nowrap}
 .xs-h b{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
 .xs-h .best b{color:var(--hue)}
 .xs-g{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
-.xs-g i{aspect-ratio:1;border-radius:1px;background:var(--box);opacity:.55}
-.xs-g i.on{background:var(--hue);opacity:1}
+.xs-g i{aspect-ratio:1;border-radius:1px;background:var(--hue)}
+.xs-g i.on{background:#fff}
 .xs-g i.none{background:var(--line-2);opacity:.6}
-/* today, the live one: lighter than the rest, clean or not */
-.xs-g i.now{background:var(--ink-2);opacity:1}
-.xs-g i.now.on{background:var(--hue);background:color-mix(in srgb,var(--hue) 55%,#fff)}
+@media (prefers-reduced-motion:no-preference){ .xs-g i.now{animation:xsNow 2.4s ease-in-out infinite alternate} }
+@keyframes xsNow{from{opacity:1}to{opacity:.45}}
 @media (min-width:621px){ .xs-g{gap:4px} .xs-g i{border-radius:2px} }
 .zk{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}
 .zk span{display:inline-flex;align-items:center;gap:6px}
@@ -1352,7 +1351,7 @@ html.lkm .wh{overflow:hidden}
     <section class="goals-card" id="goals-xeron" data-god="xeron"></section>
     <section class="chron">
       <div class="sec-head">
-        <h2>Record</h2><div class="zk"><span style="--c:var(--x-endoin)"><i></i>Depletion</span><span style="--c:var(--x-tendoin)"><i></i>Threshold</span></div>
+        <h2>Record</h2><div class="zk"><span style="--c:var(--x-endoin)"><i></i>Depletion</span><span style="--c:var(--x-tendoin)"><i></i>Threshold</span><span style="--c:var(--x-bind)"><i></i>Bindings</span></div>
       </div>
       <div class="chartbox">
         <svg class="chart" id="zchart" viewBox="0 0 700 190" aria-label="Depletions and thresholds per day"></svg>
@@ -1409,7 +1408,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.25-2229";
+  var APP_BUILD="2026.12.25-2230";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -7084,13 +7083,15 @@ html.lkm .wh{overflow:hidden}
       d+="C"+(p[i][0]+h).toFixed(1)+" "+(p[i][1]+m[i]*h).toFixed(1)+" "+(p[i+1][0]-h).toFixed(1)+" "+(p[i+1][1]-m[i+1]*h).toFixed(1)+" "+p[i+1][0].toFixed(1)+" "+p[i+1][1].toFixed(1); }
     return d;
   }
-  /* depletions and thresholds of every day since the record began: a line each, in its card's colour.
+  /* depletions, thresholds and Aeshma's bindings of every day since the record began: a line each.
      All of it fits the width while a day has 3 units; a longer record scrolls sideways, today in sight */
   var ZSCROLL=false;
   function drawXrChart(){
     var svg=document.getElementById("zchart"), box=svg.parentNode;
     while(svg.firstChild) svg.removeChild(svg.firstChild);
     var recs=xrDays().filter(function(r){ return r.date<=dayKey(); }), have={}, any=recs.length>1 || (recs.length===1 && (deps(recs[0].xr)+thrs(recs[0].xr)>0));
+    var binds=function(d){ var r=rec(d); return r ? aeCount(r.ae) : 0; };
+    if(!any && recs.length && binds(recs[0].date)) any=true;
     recs.forEach(function(r){ have[r.date]=r.xr; });
     document.getElementById("zEmpty").hidden=any;
     svg.style.display=any?"block":"none";
@@ -7102,7 +7103,7 @@ html.lkm .wh{overflow:hidden}
     svg.style.width = long ? (100*W/W0).toFixed(2)+"%" : ""; svg.style.maxWidth = long ? "none" : ""; svg.style.aspectRatio = long ? W+"/"+H : "";
     box.style.overflowX = long ? "auto" : "";
     var plotW=W-padL-padR, plotH=H-padT-padB, step=plotW/N, base=padT+plotH;
-    var top=1; recs.forEach(function(r){ top=Math.max(top,deps(r.xr),thrs(r.xr)); });
+    var top=1; recs.forEach(function(r){ top=Math.max(top,deps(r.xr),thrs(r.xr),binds(r.date)); });
     var tick=[1,2,5,10,20,50,100].filter(function(t){ return top/t<=4; })[0]||Math.ceil(top/4); top=Math.ceil(top/tick)*tick;
     var X=function(i){ return padL+step*(i+0.5); }, Y=function(v){ return base-(v/top)*plotH; };
     for(var v=0;v<=top;v+=tick){
@@ -7116,11 +7117,11 @@ html.lkm .wh{overflow:hidden}
       var lab=el("text",{x:(last ? W-padR : x).toFixed(1),y:(H-6).toFixed(1),class:"daylabel"+(last?" today":""),"text-anchor":last?"end":"middle"});
       lab.textContent=clDate(days[i],{month:"short",day:"numeric"}); svg.appendChild(lab);
     }
-    [XR[1],XR[0]].forEach(function(it){                                  /* depletion on top */
-      var of=it.grp==="dep" ? deps : thrs, pts=[];
-      days.forEach(function(d,j){ if(have[d]) pts.push([X(j),Y(of(have[d]))]); });
+    [{color:"var(--x-bind)", of:function(x,d){ return binds(d); }, w:1.6}, {color:XR[1].color, of:thrs, w:2}, {color:XR[0].color, of:deps, w:2}].forEach(function(it){   /* depletion on top */
+      var pts=[];
+      days.forEach(function(d,j){ if(have[d]) pts.push([X(j),Y(it.of(have[d],d))]); });
       if(!pts.length) return;
-      if(pts.length>1) svg.appendChild(el("path",{d:smoothFlat(pts),class:"cl-line",stroke:it.color,"stroke-width":"2"}));
+      if(pts.length>1) svg.appendChild(el("path",{d:smoothFlat(pts),class:"cl-line",stroke:it.color,"stroke-width":it.w}));
       var z=pts[pts.length-1]; svg.appendChild(el("circle",{cx:z[0].toFixed(1),cy:z[1].toFixed(1),r:"2.8",fill:it.color}));
     });
     chartDone("zchart",svg,{W:W,padL:padL,padT:padT,plotH:plotH,step:step,days:days,info:infoXr});
@@ -7132,6 +7133,7 @@ html.lkm .wh{overflow:hidden}
     var x=r.xr||{};
     var h='<div class="th">'+fmtDay(k)+' · '+Math.round(DAY.xeron(k))+'%</div>';
     XR.forEach(function(it){ h+=tr(it.color,it.name,it.grp==="dep"?deps(x):thrs(x)); });
+    h+=tr("var(--x-bind)","Bindings",aeCount(r.ae)+"/8");
     return h;
   }
 
@@ -7142,7 +7144,7 @@ html.lkm .wh{overflow:hidden}
      quarter (and day) in which it is FINISHED. One finish per quarter: finishing in a quarter
      already bound is refused, and the stopwatch keeps running.
      Only the longest binding ever finished is kept (state.aeBest, ms, across every era);
-     the bindings are not part of the record chart or the cluster reports.
+     the bindings of each day are a line in the Xeron chart, but stay out of the cluster reports.
      Numbered with Arexia's runes, drawn as a small dial of her shape. */
   var AE_END=180;                                        /* minutes in a quarter */
   var AET={date:dayKey(), idx:-1, run:false, startAt:0};
