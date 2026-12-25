@@ -323,8 +323,9 @@ svg.dial{width:100%;max-width:450px;height:auto}
 .xs-g i{aspect-ratio:1;border-radius:1px;background:var(--hue)}
 .xs-g i.on{background:#fff}
 .xs-g i.none{background:var(--line-2);opacity:.6}
-@media (prefers-reduced-motion:no-preference){ .xs-g i.now{animation:xsNow 2.4s ease-in-out infinite alternate} }
-@keyframes xsNow{from{opacity:1}to{opacity:.45}}
+/* today blinks in place: two soft blinks, then it stays lit for a moment; same size as the rest, no glow */
+@media (prefers-reduced-motion:no-preference){ .xs-g i.now{animation:xsNow 2s ease-in-out infinite} }
+@keyframes xsNow{0%,44%,100%{opacity:1} 11%{opacity:.15} 22%{opacity:.95} 33%{opacity:.15}}
 @media (min-width:621px){ .xs-g{gap:4px} .xs-g i{border-radius:2px} }
 .zk{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}
 .zk span{display:inline-flex;align-items:center;gap:6px}
@@ -1408,7 +1409,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.25-2230";
+  var APP_BUILD="2026.12.25-2236";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
