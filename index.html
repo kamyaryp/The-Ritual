@@ -767,18 +767,6 @@ button.act.danger:hover{border-color:var(--xeron);color:var(--xeron)}
 .sx-ix{flex:0 0 auto;font-family:var(--mono);font-size:13px;color:var(--ink-3)}
 .sx-ix b{font-weight:500;color:var(--hue);margin-left:6px}
 #sessEd .sx-l{margin:18px 0 8px;font-size:12px;color:var(--ink-3)}
-.sx-lr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.sx-more{height:32px;margin:0 -8px 1px 0;padding:0 8px;border:0;border-radius:var(--r-s);background:transparent;color:var(--hue);font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sx-more[hidden],.sx-tabs[hidden]{display:none}
-@media (hover:hover){ .sx-more:hover{background:rgba(255,255,255,.05)} }
-.sx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.sx-tab{display:inline-flex;align-items:center;max-width:100%;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r-s);color:var(--ink-2)}
-.sx-tab button{height:30px;min-width:0;padding:0 11px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sx-tab.todo{border-style:dashed;color:var(--ink-3)}
-.sx-tab.on{border-color:var(--hue);color:var(--ink)}
-.sx-tab.on button:first-child{padding-right:4px}
-.sx-tab .x{flex:0 0 auto;width:30px;padding:0;color:var(--ink-3)}
-.sx-tab .x svg{display:block;width:14px;height:14px;margin:auto}
 .sx-s .w{margin-top:4px;font-size:12px;color:var(--ink-3)}
 .sx-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:118px;overflow-y:auto;overscroll-behavior:contain}
 .sx-chips .we-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:32px}
@@ -811,9 +799,7 @@ button.act.danger:hover{border-color:var(--xeron);color:var(--xeron)}
 .sx-ten button.on{background:var(--hue);border-color:var(--hue);color:#160a22;font-weight:500}
 #sessEd .ge-btns button:disabled{opacity:.35;cursor:default}
 #sxTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-#sxTitle[hidden],#sx .wh-ib[hidden],#sxRen[hidden]{display:none}
-#sxRen{flex:1 1 auto;min-width:0;height:40px;box-sizing:border-box;padding:0 12px;background:var(--well);border:1px solid var(--hue);border-radius:var(--r);outline:none;color:var(--ink);font:inherit;font-size:18px;text-align:left}
-#sxPen svg{width:18px;height:18px}
+.sx-bb[hidden],#sxPick[hidden],#sxNameBox[hidden],#sxCb[hidden]{display:none}
 #sxBody.go{animation:sxGo .18s ease-out}
 @keyframes sxGo{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){ #sxBody.go{animation:none} }
@@ -838,23 +824,47 @@ button.act.danger:hover{border-color:var(--xeron);color:var(--xeron)}
 .sx-a>svg{width:8px;height:13px;color:var(--ink-3)}
 .sx-a:active{background:rgba(255,255,255,.05)}
 @media (hover:hover){ .sx-a:hover{background:rgba(255,255,255,.04)} .sx-hd button:hover{color:var(--ink)} }
-.wh-card.sx-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:16px 14px 18px}
 .sx-k{margin:0 0 8px;font-size:12px;color:var(--ink-3)}
 .sx-big{display:block;font-family:var(--mono);font-size:30px;font-weight:500;line-height:38px;color:var(--hue);font-variant-numeric:tabular-nums}
 .sx-cnt{display:flex;align-items:center;gap:6px}
-.sx-top>div:nth-child(2) .sx-k{text-align:center}
 .sx-cnt input{width:64px;height:38px;box-sizing:border-box;padding:0;background:var(--well);border:1px solid var(--line);border-radius:var(--r-s);outline:none;color:var(--ink);font-family:var(--mono);font-size:19px;text-align:center}
 .sx-cnt input:focus{border-color:var(--hue)}
 .sx-cnt .off{opacity:.3}
-.sx-x{grid-column:1/-1;margin:18px 0 -4px;padding-top:12px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--ink-3)}
-.sx-l2 .wh-gh{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;padding:12px 0 8px}
-.sx-l2 .wh-gh span{color:var(--ink-2)}
-.sx-s{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:58px;padding:6px 0;border-top:1px solid var(--line-2);font-size:14px;color:var(--ink)}
+.sx-x{margin:-4px 0 12px;font-size:12.5px;color:var(--ink-3)}
+.sx-bb{display:flex;gap:6px}
+.sx-bb button,.sx-ed{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:var(--r-s);background:transparent;color:var(--ink);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sx-ed svg{width:14px;height:14px;color:var(--ink-3)}
+@media (hover:hover){ .sx-bb button:hover,.sx-ed:hover{border-color:var(--ink-3)} }
+.wh-card.sx-pf{padding:16px 14px}
+.sx-pt{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sx-dl{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr)) auto;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line-2)}
+.sx-dl dt{margin:0 0 5px;font-size:12px;color:var(--ink-3)}
+.sx-dl dd{margin:0;font-family:var(--mono);font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sx-dl .wide dd{font-family:inherit;text-align:left;overflow-wrap:anywhere}
+.sx-sh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.sx-sh h3{margin:0;font-size:15px;font-weight:500;color:var(--ink)}
+.sx-s .nd{color:var(--ink-2)}
+.sx-pl{display:block;width:calc(100% + 28px);height:48px;margin:0 -14px -2px;padding:0 14px;border:0;background:transparent;color:var(--hue);font:inherit;font-size:14px;text-align:left;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.sx-pl::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:1px solid var(--line-2)}
+@media (hover:hover){ .sx-pl:hover{background:rgba(255,255,255,.04)} }
+.sx-cs{min-height:214px;margin-top:8px}
+.sx-hint{margin:14px 0;font-size:13px;color:var(--ink-3)}
+.sx-c{margin-bottom:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.sx-c.todo{border-color:var(--hue)}
+.sx-ch{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sx-c.open .sx-ch{min-height:50px;cursor:default}
+.sx-cn{flex:1 1 auto;min-width:0}
+.sx-cn b{display:block;font-size:15px;font-weight:500;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx-cn p{margin:4px 0 0;font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx-cn i{font-style:normal;color:var(--ink-3)}
+.sx-ch .ix{flex:0 0 auto;font-family:var(--mono);font-size:13px;color:var(--hue);font-variant-numeric:tabular-nums}
+.sx-tl button.on{color:var(--hue)}
+.sx-cf{padding:0 14px 14px}
+#sessEd .sx-cf .sx-l:first-child{margin-top:4px}
+#sessEd .sx-cf .sx-l{margin-top:14px}
+.sx-cf .sx-hw label{padding:0 10px}
+.sx-s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:6px 0;border-top:1px solid var(--line-2);font-size:14px;color:var(--ink)}
 .sx-s p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-.sx-s .m{margin-top:4px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
-.sx-s i{font-style:normal;color:var(--ink-3)}
-.sx-s .v{font-family:var(--mono);font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.sx-s .v.hi{color:var(--hue)}
 .sx-tl{display:flex;margin-right:-10px}
 .sx-tl button{width:36px;height:40px;padding:0;border:0;border-radius:var(--r-s);background:transparent;color:var(--ink-3);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sx-tl svg{display:block;width:16px;height:16px;margin:auto}
@@ -1109,9 +1119,7 @@ html.lkm .wh{overflow:hidden}
     <div class="wh-bar">
       <button type="button" class="wh-ib" id="sxBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2 class="wh-h" id="sxTitle" dir="auto">Records</h2>
-      <input id="sxRen" type="text" maxlength="60" autocomplete="off" spellcheck="false" enterkeyhint="done" dir="auto" aria-label="Agent's name" hidden>
-      <button type="button" class="wh-ib" id="sxPen" aria-label="Rename" title="Rename" hidden></button>
-      <button type="button" class="wh-ib" id="sxAdd" aria-label="Add an archive session" title="Add a session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="sx-bb" id="sxAdd"><button type="button" data-r="agent">+ Agent</button><button type="button" data-r="session">+ Session</button></div>
     </div>
     <div id="sxBody"></div>
   </div>
@@ -1119,13 +1127,10 @@ html.lkm .wh{overflow:hidden}
 <div class="modal" id="sessEd" hidden>
   <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="sxEy">
     <div class="ge-top"><span class="ge-ey" id="sxEy"></span><span class="sx-ix" id="sxIx"></span><button type="button" class="ge-x" id="sxX" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-    <div class="sx-lr"><p class="sx-l" id="sxAgL">Agent</p><button type="button" class="sx-more" id="sxAlso">+ Another agent</button></div>
-    <div class="sx-tabs" id="sxTabs" role="group" aria-label="Agents in this session" hidden></div>
-    <div class="sx-cb" id="sxCb"><input id="sxAg" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" enterkeyhint="done" placeholder="Choose or add" dir="auto" role="combobox" aria-label="Agent" aria-expanded="false" aria-controls="sxList"><button type="button" class="sx-dn" id="sxDn" tabindex="-1" aria-label="Show agents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="sx-list" id="sxList" role="listbox" hidden></div></div>
-    <p class="sx-l">Assortment</p><div class="sx-chips" id="sxSort"></div>
-    <p class="sx-l">Dimension</p>
-    <div class="sx-hw"><label><span>H</span><input id="sxH" type="text" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="H"></label><label><span>W</span><input id="sxW" type="text" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="W"></label><label><span>M</span><input id="sxM" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="1–10" aria-label="M, 1 to 10"></label></div>
-    <p class="sx-l">Artifice</p><div class="sx-ten" id="sxA"></div>
+    <div id="sxPick"><p class="sx-l">Agents</p>
+    <div class="sx-cb" id="sxCb"><input id="sxAg" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" enterkeyhint="done" placeholder="Choose or add" dir="auto" role="combobox" aria-label="Agent" aria-expanded="false" aria-controls="sxList"><button type="button" class="sx-dn" id="sxDn" tabindex="-1" aria-label="Show agents"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="sx-list" id="sxList" role="listbox" hidden></div></div></div>
+    <div id="sxNameBox" hidden><p class="sx-l">Name</p><div class="sx-cb"><input id="sxNm" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" enterkeyhint="done" dir="auto" aria-label="Name"></div></div>
+    <div id="sxForms"></div>
     <div class="ge-btns" id="sxBtns"></div>
   </div>
 </div>
@@ -1552,7 +1557,7 @@ html.lkm .wh{overflow:hidden}
 <script>
 (function(){
   "use strict";
-  var APP_BUILD="2026.12.26-0001";
+  var APP_BUILD="2026.12.26-0021";
   var APK_URL="https://github.com/kamyaryp/The-Ritual/releases/latest/download/the-ritual.apk";
   /* starting the page again: the phone app restarts it itself (so a downloaded newer page stays in place);
      an older app gets a fresh load of the same address rather than a reload */
@@ -3592,20 +3597,19 @@ html.lkm .wh{overflow:hidden}
          "Record broken: {aedur}. He'll remember this one.",
          "{aedur}, held. Nothing longer, ever. Well fought."],
     /* sessions: the archive, beside the count. Facts only: no praise or blame, no names */
-    sess:["Session logged. Index {sxi}.",
-         "{sxi} on the index. The archive has it.",
-         "Recorded: index {sxi}. Sayeon files it.",
-         "Index {sxi}. It's written beside the count, not in it.",
+    sess:["Session logged. The archive has it.",
+         "Recorded. Sayeon files it.",
+         "It's written beside the count, not in it.",
          "Logged. That's {sxm} this month.",
-         "Noted: {sxm} this month, index {sxi}."],
-    sess_first:["The first session on record. Index {sxi}.","The archive opens with this one: {sxi}."],
-    sess_new:["A new agent in the records. Index {sxi}.","A first entry for this agent: {sxi}.","A new name in the archive. It opens at {sxi}."],
-    sess_more:["Another one logged. That's {sxn} today.","{sxn} today. Index {sxi}.","{sxn} on today's page now. Index {sxi}."],
+         "Noted: {sxm} this month."],
+    sess_first:["The first session on record.","The archive opens with this one."],
+    sess_new:["A new agent in the records. Index {sxi}.","A first page for this agent: {sxi}.","A new name in the archive. It opens at {sxi}."],
+    sess_more:["Another one logged. That's {sxn} today.","{sxn} on today's page now."],
     sess_best:["{sxi}. The highest index in the archive.","A new mark at the top: {sxi}, past {sxpb}.","{sxi}. Nothing in the records stands above it.","The old high was {sxpb}. Now it's {sxi}."],
-    sess_up:["{sxi}. This agent's highest yet; it was {sxap}.","Up from {sxap} to {sxi} for this agent.","This agent's best, raised: {sxap} before, {sxi} now."],
-    sess_again:["Session {sxan} with this agent. Index {sxi}.","{sxan} sessions with this agent now.","This agent's page has {sxan} entries. Index {sxi}."],
-    sess_many:["One session, {sxp} agents. The top index is {sxi}.","Logged: {sxp} agents, one session. Index {sxi} at the top.","{sxp} agents on one page. The higher index is {sxi}."],
-    sess_arch:["Filed without a date. The archive holds {sxt} now.","Archived, index {sxi}. The calendar stays as it was.","An older one, on record at last. Index {sxi}."],
+    sess_up:["{sxi} for this agent now; it was {sxap}.","Up from {sxap} to {sxi} for this agent.","This agent's index, raised: {sxap} before, {sxi} now."],
+    sess_again:["Session {sxan} with this agent.","{sxan} sessions with this agent now.","This agent's page counts {sxan}."],
+    sess_many:["One session, {sxp} agents. Each of their counts moves.","Logged: {sxp} agents, one session.","{sxp} agents on one page."],
+    sess_arch:["Filed without a date. The archive holds {sxt} now.","Archived. The calendar stays as it was.","An older one, on record at last."],
     sess_fix:["The archive is corrected.","Records amended.","Corrected. An honest archive is worth keeping.","Changed. The records stand as you left them."],
     bind_reset:["Stopped. Start again when you're ready.","Cancelled. The window is still open until {end}.","Fine. Begin again, properly.","Stopped. Don't wait too long."]
   };
@@ -6037,7 +6041,7 @@ html.lkm .wh{overflow:hidden}
   function whAttention(sec){ return whData().items.filter(function(it){ return (!sec || it.sec===sec) && whNow(it).st==="need"; }).length; }
   function whToBuy(){ return whData().items.filter(function(it){ return whNow(it).st==="need"; }); }
   function whCarry(raw){
-    try{ var o=JSON.parse(raw); if(o && state && ((!o.wh && state.wh) || (!o.sessions && sxList().length))){ if(!o.wh && state.wh) o.wh=state.wh; if(!o.sessions && sxList().length){ o.sessions=state.sessions; if(!o.agents && state.agents) o.agents=state.agents; } return JSON.stringify(o); } }catch(e){}
+    try{ var o=JSON.parse(raw); if(o && state && ((!o.wh && state.wh) || (!o.sessions && sxList().length) || (!o.agents && sxItems().length))){ if(!o.wh && state.wh) o.wh=state.wh; if(!o.sessions && sxList().length) o.sessions=state.sessions; if(!o.agents && sxItems().length) o.agents=state.agents; return JSON.stringify(o); } }catch(e){}
     return raw;
   }
   function whChanged(){ actNow(); save(); whRender(); whMenu(); }
@@ -6868,7 +6872,7 @@ html.lkm .wh{overflow:hidden}
       v2Sit("sx_month_turn","quiet",function(f){ if(!sxAt(f,9,13) || +f.ctx.date.slice(8)>2) return false; var S=sxFacts(); return S.two && S.m1>0 && S.m2>0; },[
         "Last month closed with {sx1}; the month before had {sx2}.","{sx1} last month, {sx2} the month before. A new page is open."]),
       v2Sit("sx_top","quiet",function(f){ if(!sxAt(f,11,17) || !R6(f,"sxt",2)) return false; var S=sxFacts(); return S.all>=4 && S.bestAgo>=1 && S.bestAgo<=3; },[
-        "The archive has a new top: {sxb}, set {sxbw}.","{sxb}, from {sxbw}, is the highest index on record."]),
+        "The archive has a new top: {sxb}, first seen {sxbw}.","The highest index on record is {sxb}, first seen {sxbw}."]),
       v2Sit("sx_today","quiet",function(f){ return sxAt(f,12,22) && R6(f,"sxd",2) && sxOn(f.ctx.date)>0; },[
         "{sxn} in the archive today. The count is a separate page, and it's clean.","Today's page: {sxn} logged, no breach.","{sxn} logged today, and the wall still stands."]),
       v2Sit("sx_month_up","quiet",function(f){ if(!sxAt(f,13,18) || !R6(f,"sxm",3)) return false; var S=sxFacts(); return S.span>=60 && S.m>=3 && S.m>=1.5*S.avg; },[
@@ -7288,130 +7292,201 @@ html.lkm .wh{overflow:hidden}
     drawXrChart();
     renderQartaq();
   }
-  /* ---------- Sessions ----------
-     state.sessions = [{id, d (its day, or "" for one added to the archive), t (when it was entered),
-     agent, sort (assortment), h, w, m (1-10), a (artifice, 1-10), g (the session it belongs to, when more than one agent was there)}]. They carry no weight in any score.
-     Index = 4H + 2W + 4M + 20·Artifice; an agent's index is the highest of their sessions. The chips
-     remember every agent and assortment ever entered. A list with ids: it merges item by item, and
-     Reset leaves it (an archive, like the Warehouse). */
-  var SX={ed:null, n:0, t:0, agent:null, ren:false, y:0, q:"", so:"", by:"ix", up:false};
+  /* ---------- Sessions and agents ----------
+     An agent is a person, with one set of details: assortment, H, W, M (1-10), artifice (1-10), and an index
+     worked out from them: 4H + 2W + 4M + 20·Artifice. A session is an event, with one agent or more.
+     None of it carries weight in any score. Reset leaves it all (an archive, like the Warehouse).
+
+     state.agents = [{id:"a:"+name key, name, sort, h, w, m, a, t, x}]; x: sessions counted by hand, beyond the
+       listed ones. A removed agent keeps {id, x:0}, so two devices always mean the same one.
+     state.sessions = one entry for each agent in a session: {id, d (its day, "" for one without a date),
+       t (when entered), agent, g (shared by the entries of one session)}. Entries also carry the agent's details
+       as they were (sort, h, w, m, a): builds before 2026-12-26 read them there, and an agent who has no
+       record of their own yet is read from their highest one.
+     Both are lists with ids: they merge item by item. */
+  var SX={ed:null, n:0, t:0, skip:0, agent:null, y:0, q:"", so:"", by:"ix", up:false};
+  var SX_F=["sort","h","w","m","a"];
   function sxList(){ return Array.isArray(state.sessions) ? state.sessions : []; }
+  function sxItems(){ return Array.isArray(state.agents) ? state.agents : []; }
   function sxIndex(e){ return e.h*4 + e.w*2 + e.m*4 + e.a*20; }
   function sxFmt(v){ return String(Math.round(v*10)/10); }
-  /* state.agents = [{id:"a:"+name key, x}]: sessions with an agent beyond the ones entered one by one, so the
-     count can be set by hand. An item is set to 0, never deleted, so two devices always mean the same one. */
-  function sxExtra(k){ var l=Array.isArray(state.agents) ? state.agents : []; for(var i=0;i<l.length;i++) if(l[i].id==="a:"+k) return Math.max(0, Math.round(+l[i].x)||0); return 0; }
-  function sxSetExtra(k,v){
-    v=Math.max(0, Math.round(+v)||0); if(sxExtra(k)===v) return; var l=Array.isArray(state.agents) ? state.agents : [], id="a:"+k, had=false;
-    l=l.map(function(e){ if(e.id!==id) return e; had=true; return Object.assign({}, e, {x:v}); }); state.agents=had ? l : l.concat([{id:id, x:v}]);
-  }
-  function sxOf(k){ return sxList().filter(function(e){ return sxKey(e.agent)===k; }); }
-  function sxTotal(){ var seen={}, n=sxEvents().length; sxList().forEach(function(e){ var k=sxKey(e.agent); if(!seen[k]){ seen[k]=1; n+=sxExtra(k); } }); return n; }
-  /* a session with several agents is one entry an agent, joined by g (each has their own details and index).
-     It counts once on its day, in the averages and in the totals, and once for every agent in it. */
-  function sxEvents(l){ var seen={}; return (l||sxList()).filter(function(e){ var g=e.g||e.id; if(seen[g]) return false; seen[g]=1; return true; }); }
-  function sxWith(e){ return e.g ? sxList().filter(function(o){ return o.g===e.g && o.id!==e.id; }) : []; }
-  function sxOn(d){ return sxEvents(sxList().filter(function(e){ return e.d===d; })).length; }
   function sxKey(v){ return String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase(); }
-  function sxMemory(f){                                    /* every value entered so far, the latest first */
-    var seen={}, out=[]; sxList().slice().sort(function(a,b){ return (b.t||0)-(a.t||0); }).forEach(function(e){ var k=sxKey(e[f]); if(k && !seen[k]){ seen[k]=1; out.push(e[f]); } }); return out;
-  }
+  function sxName(v){ return String(v||"").trim().replace(/\s+/g," "); }
+  function sxAttr(v){ return goalEsc(v).replace(/"/g,"&quot;"); }
   function sxNum(v){                                       /* digits of any keyboard, one decimal point */
     v=String(v==null ? "" : v).replace(/[۰-۹]/g,function(c){ return c.charCodeAt(0)-1776; }).replace(/[٠-٩]/g,function(c){ return c.charCodeAt(0)-1632; }).replace(/[٫,\/]/g,".").replace(/[^\d.]/g,"");
     var i=v.indexOf("."); return i<0 ? v : v.slice(0,i+1)+v.slice(i+1).replace(/\./g,"");
   }
+  /* agents */
+  function sxItem(k){ var l=sxItems(); for(var i=0;i<l.length;i++) if(l[i].id==="a:"+k) return l[i]; return null; }
+  function sxWrite(k,o){ var id="a:"+k, had=false, l=sxItems().map(function(e){ if(e.id!==id) return e; had=true; return Object.assign({id:id}, o); }); state.agents=had ? l : l.concat([Object.assign({id:id}, o)]); }
+  function sxExtra(k){ var e=sxItem(k); return e ? Math.max(0, Math.round(+e.x)||0) : 0; }
+  function sxPeople(){
+    var by={};
+    sxItems().forEach(function(e){ if(!e.name || !(+e.h>0)) return; var k=String(e.id).slice(2); by[k]={k:k, own:true, name:e.name, sort:e.sort, h:+e.h, w:+e.w, m:+e.m, a:+e.a, t:e.t||0, s:[]}; });
+    sxList().forEach(function(e){
+      var k=sxKey(e.agent); if(!k) return; var g=by[k]=by[k]||{k:k, own:false, name:e.agent, h:0, w:0, m:0, a:0, t:e.t||0, s:[]};
+      g.s.push(e); if(!g.own){ if(g.s.length===1 || sxIndex(e)>sxIndex(g)) SX_F.forEach(function(f){ g[f]=e[f]; }); g.t=Math.max(g.t, e.t||0); }
+    });
+    return Object.keys(by).map(function(k){ var g=by[k]; g.ix=sxIndex(g); g.x=sxExtra(k); g.n=g.s.length+g.x;
+      g.s.sort(function(a,b){ return (b.d||"").localeCompare(a.d||"") || (b.t||0)-(a.t||0); }); return g; });
+  }
+  function sxPerson(k){ return sxPeople().filter(function(g){ return g.k===k; })[0] || null; }
+  function sxPut(k,o,t,x){ sxWrite(k, {name:o.name, sort:o.sort, h:+o.h, w:+o.w, m:+o.m, a:+o.a, t:t||Date.now(), x:x===undefined ? sxExtra(k) : x}); }
+  function sxOwn(k){ var g=sxPerson(k); if(g && !g.own) sxPut(k,g,g.t); }                    /* a record of their own, before the entries they were read from go */
+  function sxSorts(){ var seen={}, out=[]; sxPeople().sort(function(a,b){ return b.t-a.t; }).forEach(function(g){ var k=sxKey(g.sort); if(k && !seen[k]){ seen[k]=1; out.push(g.sort); } }); return out; }
+  /* sessions: an event counts once on its day, in the averages and in the totals, and once for every agent in it */
+  function sxOf(k){ return sxList().filter(function(e){ return sxKey(e.agent)===k; }); }
+  function sxEvents(l){ var seen={}; return (l||sxList()).filter(function(e){ var g=e.g||e.id; if(seen[g]) return false; seen[g]=1; return true; }); }
+  function sxWith(e){ return e.g ? sxList().filter(function(o){ return o.g===e.g && o.id!==e.id; }) : []; }
+  function sxAll4(id){ var e=sxList().filter(function(x){ return x.id===id; })[0]; return e ? [e].concat(sxWith(e)).sort(function(a,b){ return (a.t||0)-(b.t||0) || (a.id<b.id ? -1 : 1); }) : []; }
+  function sxTotal(){ return sxPeople().reduce(function(n,g){ return n+g.x; }, sxEvents().length); }
+  function sxOn(d){ return sxEvents(sxList().filter(function(e){ return e.d===d; })).length; }
+  function sxDay(d){ return d ? clDate(d,{month:"short",day:"numeric",year:"numeric"}) : "No date"; }
   function sxStrip(){
-    var days=lastDays(XS_COL), by={}, n=0; sxEvents().forEach(function(e){ if(e.d) by[e.d]=(by[e.d]||0)+1; }); days.forEach(function(d){ n+=by[d]||0; });
-    setText("sxToday", by[dayKey()]||0); setText("sx64", n); setText("sxRecN", sxList().length ? plural(sxMemory("agent").length,"agent")+" · "+plural(sxTotal(),"session") : "");
+    var days=lastDays(XS_COL), by={}, n=0, who=sxPeople().length; sxEvents().forEach(function(e){ if(e.d) by[e.d]=(by[e.d]||0)+1; }); days.forEach(function(d){ n+=by[d]||0; });
+    setText("sxToday", by[dayKey()]||0); setText("sx64", n); setText("sxRecN", who ? plural(who,"agent")+" · "+plural(sxTotal(),"session") : "");
     var from=xrDays()[0].date, all=0; Object.keys(by).forEach(function(d){ if(d>=from && d<=dayKey()) all+=by[d]; });
     var mo=Math.max(1, (dayNum(dayKey())-dayNum(from)+1)/30.44), av=document.getElementById("avgSess"); av.innerHTML='Avg<b>'+avgFmt(all/mo)+'</b>/mo';
     xsPaint(document.querySelector("#xs-s .xs-g"), days, function(d){ return by[d] ? "--x-sess" : "--x-sess-off"; }, function(d){ return !!by[d]; },
       function(d){ return by[d] ? plural(by[d],"session") : ""; }, plural(n,"session")+" in the last 64 days");
   }
-  /* the sheet: a new session (today's, or for the archive, without a day), or one to correct */
-  function sxEdit(id, archive, agent){
-    var e=id ? sxList().filter(function(x){ return x.id===id; })[0] : null; if(id && !e) return;
-    var own={sort:[]}, all=e ? [e].concat(sxWith(e)) : [null];
-    if(e) all.sort(function(a,b){ return (a.t||0)-(b.t||0) || (a.id<b.id ? -1 : 1); });
-    SX.sid=e ? e.id : null; SX.d=e ? e.d : archive ? "" : dayKey(); SX.i=e ? all.indexOf(e) : 0;
-    SX.grp=all.map(function(x){ return sxForm(x,own); }); SX.ed=SX.grp[SX.i];
-    document.getElementById("sxAg").value=SX.ed.agent; sxDrop(false);
-    document.getElementById("sxEy").textContent = e ? (e.d ? fmtDay(e.d) : "Archive") : archive ? "New archive session" : "New session";
-    sxPaint(); if(!e && agent) sxAgent(agent); sheetOpen("sessEd"); document.querySelector("#sessEd .sheet").scrollTop=0;
+
+  /* ---- the sheet ----
+     A session: choose agents, one or more. Someone new opens with their details to fill in; someone known comes
+     with theirs, a pencil away. An agent: the name and the same details. SX.ed = {mode "s"|"a", sid, d, from, L:[form]} */
+  function sxForm(g,name){ return g ? {k:g.k, known:true, name:g.name, sort:g.sort, h:sxFmt(g.h), w:sxFmt(g.w), m:g.m, a:g.a, was:g, open:false} : {k:sxKey(name), known:false, name:sxName(name), sort:"", h:"", w:"", m:0, a:0, was:null, open:true}; }
+  function sxIxOk(F){ return +F.h>0 && +F.w>0 && !!F.m && !!F.a; }
+  function sxFull(F){ return !!(F.name && F.sort) && sxIxOk(F); }
+  function sxIxOf(F){ return sxIxOk(F) ? sxFmt(sxIndex({h:+F.h,w:+F.w,m:F.m,a:F.a})) : "—"; }
+  function sxSheet(title){ var $=function(i){ return document.getElementById(i); }, s=SX.ed.mode==="s"; $("sxEy").textContent=title; $("sxPick").hidden=!s; $("sxNameBox").hidden=s; $("sxAg").value=""; sxDrop(false); sxForms(); sheetOpen("sessEd"); document.querySelector("#sessEd .sheet").scrollTop=0; }
+  function sxNew(d, k){                                    /* a new session: today's, or without a date */
+    SX.ed={mode:"s", sid:null, d:d, from:null, own:[], L:k ? [sxForm(sxPerson(k))] : []}; sxSheet(d ? "New session" : "New session, no date");
   }
-  function sxForm(e,own){
-    var F=e ? {id:e.id, agent:e.agent, sort:e.sort, h:String(e.h), w:String(e.w), m:e.m, a:e.a} : {id:null, agent:"", sort:"", h:"", w:"", m:0, a:0};
-    F.add={sort:""}; F.own=own; F.src=null; F.from=F.agent; return F;
+  function sxEdit(id){
+    var l=sxAll4(id); if(!l.length) return;
+    SX.ed={mode:"s", sid:id, d:l[0].d, from:null, own:[], L:l.map(function(e){ return sxForm(sxPerson(sxKey(e.agent))); })}; sxSheet(l[0].d ? fmtDay(l[0].d) : "Session, no date");
   }
-  function sxFull(E){ return !!(E && E.agent && E.sort && +E.h>0 && +E.w>0 && E.m && E.a) && !sxTwice(E); }
-  function sxTwice(E){ return !!E.agent && SX.grp.some(function(o){ return o!==E && sxKey(o.agent)===sxKey(E.agent); }); }
-  function sxOpenOnes(){ return SX.grp.filter(function(E){ return !sxFull(E); }); }
-  function sxDone(){ return !!SX.ed && !sxOpenOnes().length; }
-  /* several agents: one tab each, the same fields below for the one chosen */
-  function sxTabs(){
-    var host=document.getElementById("sxTabs"), many=SX.grp.length>1; host.hidden=!many; document.getElementById("sxAgL").textContent=many ? "Agents" : "Agent"; document.getElementById("sxAlso").hidden=SX.grp.length>=8;
-    host.innerHTML=!many ? "" : SX.grp.map(function(E,i){ var on=i===SX.i; return '<span class="sx-tab'+(on ? ' on' : '')+(sxFull(E) ? '' : ' todo')+'"><button type="button" data-tab="'+i+'" aria-pressed="'+on+'" dir="auto">'+(E.agent ? goalEsc(E.agent) : "Agent "+(i+1))+'</button>'+(on ? '<button type="button" class="x" data-out="'+i+'" aria-label="Take this agent out" title="Take out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' : '')+'</span>'; }).join("");
+  function sxAgentEdit(k){
+    var g=k ? sxPerson(k) : null; if(k && !g) return; var F=sxForm(g,""); F.open=true;
+    SX.ed={mode:"a", sid:null, d:"", from:k||null, own:[], L:[F]}; document.getElementById("sxNm").value=F.name; sxSheet(k ? "Edit agent" : "New agent");
   }
-  function sxGo(i){
-    var n=document.querySelector("#sessEd [data-new]"); if(n) sxTyped(n);                    /* a word still being typed is kept */
-    SX.i=Math.max(0,Math.min(i,SX.grp.length-1)); SX.ed=SX.grp[SX.i]; document.getElementById("sxAg").value=SX.ed.agent; sxDrop(false); sxPaint();
+  var SX_X='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+      SX_PEN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.6-2.8 7-7a1.4 1.4 0 0 1 2 0l.2.2a1.4 1.4 0 0 1 0 2l-7 7L3 13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+      SX_BIN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function sxLine(g){ return '<i>H</i> '+sxFmt(+g.h)+' <i>W</i> '+sxFmt(+g.w)+' <i>M</i> '+g.m+' <i>A</i> '+g.a; }
+  function sxChipsHtml(F){
+    var E=SX.ed, seen={}, all=E.own.concat(E.L.map(function(o){ return o.sort; }), sxSorts()).filter(function(v){ var k=sxKey(v); if(!k || seen[k]) return false; seen[k]=1; return true; });
+    return (F.typing ? '<input data-new="1" type="text" autocomplete="off" maxlength="60" enterkeyhint="done" placeholder="New" dir="auto" aria-label="New assortment">' : '<button type="button" class="we-chip add" data-plus="1">+ New</button>')+
+      all.map(function(v){ var on=sxKey(v)===sxKey(F.sort); return '<button type="button" class="we-chip'+(on ? ' on' : '')+'" aria-pressed="'+on+'" dir="auto" data-v="'+sxAttr(v)+'">'+goalEsc(v)+'</button>'; }).join("");
   }
-  function sxAlso(){ SX.grp.push(sxForm(null,SX.grp[0].own)); sxGo(SX.grp.length-1); document.getElementById("sxDn").click(); }
-  /* each part is redrawn on its own, so a tap elsewhere while a new chip is typed never lands on nothing */
-  function sxChips(f){
-    var E=SX.ed, host=document.getElementById("sxSort"), html, list=E.own[f].concat(sxMemory(f).filter(function(v){ return !E.own[f].some(function(o){ return sxKey(o)===sxKey(v); }); }));
-    html = E.add[f]===true ? '<input data-new="'+f+'" type="text" autocomplete="off" maxlength="60" enterkeyhint="done" placeholder="New" dir="auto">' : '<button type="button" class="we-chip add" data-plus="'+f+'">+ New</button>';
-    list.forEach(function(v){ html+='<button type="button" class="we-chip'+(sxKey(v)===sxKey(E[f]) ? ' on' : '')+'" dir="auto" data-f="'+f+'" data-v="'+goalEsc(v).replace(/"/g,"&quot;")+'">'+goalEsc(v)+'</button>'; });
-    var y=host.scrollTop; host.innerHTML=html; host.scrollTop=y;
+  function sxFields(F){
+    var ten=""; for(var i=1;i<=10;i++) ten+='<button type="button" data-a="'+i+'" class="'+(F.a===i ? "on" : "")+'" aria-pressed="'+(F.a===i)+'">'+i+'</button>';
+    return '<p class="sx-l">Assortment</p><div class="sx-chips">'+sxChipsHtml(F)+'</div><p class="sx-l">Dimension</p><div class="sx-hw">'+
+      [["h","H","decimal",""],["w","W","decimal",""],["m","M, 1 to 10","numeric","1–10"]].map(function(q){ return '<label><span>'+q[1].charAt(0)+'</span><input data-n="'+q[0]+'" type="text" inputmode="'+q[2]+'" autocomplete="off" maxlength="6" placeholder="'+q[3]+'" aria-label="'+q[1]+'" value="'+sxAttr(F[q[0]]||"")+'"></label>'; }).join("")+
+      '</div><p class="sx-l">Artifice</p><div class="sx-ten">'+ten+'</div>';
   }
-  function sxTens(){
-    [["a","sxA"]].forEach(function(q){
-      var h=document.getElementById(q[1]); if(!h.firstChild){ var t=""; for(var i=1;i<=10;i++) t+='<button type="button" data-t="'+q[0]+'" data-n="'+i+'">'+i+'</button>'; h.innerHTML=t; }
-      Array.prototype.forEach.call(h.children,function(b){ var on=+b.dataset.n===SX.ed[q[0]]; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
-    });
+  function sxCard(F,i){
+    return '<div class="sx-c'+(sxFull(F) ? '' : ' todo')+(F.open ? ' open' : '')+'" data-i="'+i+'"><div class="sx-ch"><div class="sx-cn"><b dir="auto">'+goalEsc(F.name)+'</b>'+(F.open ? '' : '<p>'+goalEsc(F.sort)+' · '+sxLine(F)+'</p>')+'</div><span class="ix" title="Index">'+sxIxOf(F)+'</span>'+
+      '<span class="sx-tl">'+(F.known || sxFull(F) ? '<button type="button" data-c="open" class="'+(F.open ? "on" : "")+'" aria-expanded="'+F.open+'" aria-label="Edit details" title="Edit details">'+SX_PEN+'</button>' : '')+'<button type="button" data-c="out" aria-label="Take out of this session" title="Take out">'+SX_X+'</button></span></div>'+(F.open ? '<div class="sx-cf">'+sxFields(F)+'</div>' : '')+'</div>';
   }
-  function sxPaint(){ if(!SX.ed) return; document.getElementById("sxH").value=SX.ed.h; document.getElementById("sxW").value=SX.ed.w; document.getElementById("sxM").value=SX.ed.m||""; sxChips("sort"); sxTens(); sxFoot(); }
-  /* Agent: a field with a list. Everything in a session belongs to its agent, so choosing one already
-     entered fills in all the rest from their latest session, free to change; leaving that agent again
-     puts back what was there before. */
-  function sxAgent(v, typing){
-    var E=SX.ed, k=sxKey(v), l=sxList().filter(function(e){ return sxKey(e.agent)===k; }).sort(function(a,b){ return (b.t||0)-(a.t||0); }), last=k && l[0];
-    E.agent = last ? last.agent : String(v||"").trim().replace(/\s+/g," ");
-    if(!typing) document.getElementById("sxAg").value=E.agent;
-    if(!E.id && E.src!==(last ? k : null)){
-      if(E.src!==null) Object.assign(E, E.was);
-      E.src = last ? k : null;
-      if(last){ E.was={sort:E.sort,h:E.h,w:E.w,m:E.m,a:E.a}; Object.assign(E, {sort:last.sort,h:String(last.h),w:String(last.w),m:last.m,a:last.a}); }
-      E.add.sort=""; sxPaint();
-    } else sxFoot();
+  function sxForms(){
+    var E=SX.ed, host=document.getElementById("sxForms"); host.className=E.mode==="s" ? "sx-cs" : "";
+    host.innerHTML = E.mode==="a" ? '<div data-i="0">'+sxFields(E.L[0])+'</div>' : E.L.length ? E.L.map(sxCard).join("") : '<p class="sx-hint">Choose who was there: one agent or more.</p>';
+    var ag=document.getElementById("sxAg"); ag.placeholder=E.L.length ? "Add another agent" : "Choose or add an agent"; document.getElementById("sxCb").hidden=E.L.length>=8;
+    sxFoot();
   }
-  function sxDrop(open, q){                                /* q: what is typed, to narrow the list; without it, everyone */
+  function sxFoot(){                                       /* what follows from the fields as they are typed */
+    var E=SX.ed, bad=E.L.filter(function(F){ return !sxFull(F); })[0], s=E.mode==="s", old=s ? !!E.sid : !!E.from;
+    document.getElementById("sxIx").innerHTML = s ? "" : 'Index<b>'+sxIxOf(E.L[0])+'</b>';
+    if(s) [].forEach.call(document.querySelectorAll("#sxForms .sx-c"),function(c){ var F=E.L[+c.dataset.i]; c.classList.toggle("todo",!sxFull(F)); c.querySelector(".sx-ch .ix").textContent=sxIxOf(F); });
+    document.getElementById("sxBtns").innerHTML=(s && old ? '<button type="button" class="ic" data-sx="del" aria-label="Remove session">'+SX_BIN+'</button>' : '')+
+      '<button type="button" class="pri" data-sx="save"'+(!E.L.length || (bad && !s) ? ' disabled' : '')+'>'+(s && bad ? 'Fill in '+goalEsc(bad.name) : old ? "Save" : s ? "Add session" : "Add agent")+'</button>';
+  }
+  /* the field that adds agents to a session: a list to choose from, narrowed by typing; a new name is a new agent */
+  function sxDrop(open, q){
     var cb=document.getElementById("sxCb"), box=document.getElementById("sxList"), inp=document.getElementById("sxAg");
     cb.classList.toggle("open",!!open); box.hidden=!open; inp.setAttribute("aria-expanded",open?"true":"false"); if(!open){ inp.inputMode="text"; return; }
-    var E=SX.ed, k=sxKey(q), all=sxMemory("agent").filter(function(v){ return !SX.grp.some(function(o){ return o!==E && sxKey(o.agent)===sxKey(v); }); }), top={}, html="";
-    sxList().forEach(function(e){ var a=sxKey(e.agent); top[a]=Math.max(top[a]||0, sxIndex(e)); });
-    if(!all.some(function(v){ return sxKey(v)===k; })) html='<button type="button" class="new" data-new-agent="1" role="option"><span dir="auto">+ '+(k ? 'Add “'+goalEsc(String(q).trim())+'”' : 'New agent')+'</span></button>';
-    all.filter(function(v){ return !k || sxKey(v).indexOf(k)>=0; }).forEach(function(v){ html+='<button type="button" role="option" class="'+(sxKey(v)===sxKey(E.agent) ? "cur" : "")+'" data-a="'+goalEsc(v).replace(/"/g,"&quot;")+'"><span dir="auto">'+goalEsc(v)+'</span><span class="ix">'+sxFmt(top[sxKey(v)])+'</span></button>'; });
+    var k=sxKey(q), all=sxPeople().sort(function(a,b){ return b.t-a.t; }), html="";
+    if(!all.some(function(g){ return g.k===k; })) html='<button type="button" class="new" data-new-agent="1" role="option"><span dir="auto">+ '+(k ? 'Add “'+goalEsc(sxName(q))+'”' : 'New agent')+'</span></button>';
+    all.filter(function(g){ return (!k || g.k.indexOf(k)>=0) && !SX.ed.L.some(function(F){ return F.k===g.k; }); }).forEach(function(g){ html+='<button type="button" role="option" data-pick="'+sxAttr(g.k)+'"><span dir="auto">'+goalEsc(g.name)+'</span><span class="ix">'+sxFmt(g.ix)+'</span></button>'; });
     box.innerHTML=html; box.scrollTop=0;
   }
-  function sxFoot(){
-    var E=SX.ed, ok=sxDone(), rest=!ok && sxFull(E), n=SX.grp.length; sxTabs();
-    document.getElementById("sxIx").innerHTML = 'Index<b>'+(+E.h>0 && +E.w>0 && E.m && E.a ? sxFmt(sxIndex({h:+E.h,w:+E.w,m:E.m,a:E.a})) : "—")+'</b>';
-    document.getElementById("sxBtns").innerHTML=(SX.sid ? '<button type="button" class="ic" data-sx="del" aria-label="Remove"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '')+
-      '<button type="button" class="pri" data-sx="save"'+(ok || rest ? '' : ' disabled')+'>'+(rest ? "Next agent" : (SX.sid ? "Save" : "Add session")+(n>1 ? " · "+n+" agents" : ""))+'</button>';
+  function sxTake(v){                                      /* someone joins the session */
+    var E=SX.ed, k=sxKey(v), g=sxPerson(k); document.getElementById("sxAg").value=""; if(!k) return;
+    if(E.L.some(function(F){ return F.k===k; })){ toast(sxName(v)+" is already in this session."); return; }
+    E.L.forEach(function(F){ if(sxFull(F)) F.open=false; }); E.L.push(sxForm(g,v)); sxForms(); sxShow(E.L.length-1);
   }
-  function sxPick(f,v){ var E=SX.ed; E[f]=v; E.add[f]=""; sxChips(f); sxFoot(); }
-  function sxTyped(inp){                                   /* a new chip: the same word, however it is typed, is the same chip */
-    var E=SX.ed, f=inp.dataset.new, v=inp.value.trim().replace(/\s+/g," "); if(!E || E.add[f]!==true) return;
-    if(!v){ E.add[f]=""; sxChips(f); return; }
-    var known=E.own[f].concat(sxMemory(f)).filter(function(o){ return sxKey(o)===sxKey(v); })[0];
-    if(!known) E.own[f].unshift(v); sxPick(f, known||v);
+  function sxShow(i){ var c=document.querySelector('#sxForms [data-i="'+i+'"]'); if(c && c.scrollIntoView) c.scrollIntoView({block:"nearest"}); }
+  function sxTyped(inp){                                   /* a new assortment: the same word, however it is typed, is the same chip */
+    var c=inp.closest("[data-i]"), E=SX.ed, F=E && c && E.L[+c.dataset.i], v=sxName(inp.value); if(!F || !F.typing) return; F.typing=false;
+    if(v){ var known=E.own.concat(sxSorts(), E.L.map(function(o){ return o.sort; })).filter(function(o){ return sxKey(o)===sxKey(v); })[0]; if(!known) E.own.unshift(v); F.sort=known||v; }
+    c.querySelector(".sx-chips").innerHTML=sxChipsHtml(F); sxFoot();
   }
-  /* what the voices read about sessions; the archive's undated ones count only toward totals and the top index */
+  function sxFlush(){ var n=document.querySelector("#sessEd [data-new]"); if(n) sxTyped(n); }
+
+  /* ---- keeping ---- */
+  function sxChangedF(F){ var g=F.was; return !g || SX_F.some(function(f){ return f==="sort" ? F.sort!==g.sort : +F[f]!==+g[f]; }); }
+  function sxSay(L, d){                                     /* what kind of moment this session is */
+    var P=sxPeople(), top=P.reduce(function(m,g){ return Math.max(m,g.ix); },0), hi=function(l){ return l.reduce(function(a,b){ return sxIndex(b)>sxIndex(a) ? b : a; }); };
+    var N=L.filter(function(F){ return !F.was; }), U=L.filter(function(F){ return F.was && sxIndex(F)>F.was.ix; }), n=d ? sxOn(d)+1 : 0, one=L.length===1 && L[0].was ? L[0].was.n+1 : 0, b=N.length ? hi(N) : U.length ? hi(U) : L[0], x=sxIndex(b);
+    var kind = !d ? "sess_arch" : !sxList().length ? "sess_first" : (N.length || U.length) && P.length>=3 && x>top ? "sess_best" : L.length>1 ? "sess_many" : N.length ? "sess_new" : U.length ? "sess_up" : n>1 ? "sess_more" : one>=3 && vHash(d+"|sx")%2 ? "sess_again" : "sess";
+    return [kind, {sxi:sxFmt(x), sxpb:sxFmt(top), sxap:b.was ? sxFmt(b.was.ix) : "", sxan:one, sxp:vWord(L.length)}];
+  }
+  function sxSave(){
+    var E=SX.ed; if(!E) return; sxFlush(); var i=-1; E.L.forEach(function(F,j){ if(i<0 && !sxFull(F)) i=j; });
+    if(E.mode==="a"){ if(i<0) sxSaveAgent(); return; }
+    if(!E.L.length) return;
+    if(i>=0){ var F=E.L[i]; if(!F.open){ F.open=true; sxForms(); } sxShow(i); fb("deny"); return; }
+    var L=E.L.map(function(F){ return {k:F.k, name:F.name, sort:F.sort, h:+F.h, w:+F.w, m:F.m, a:F.a, was:F.was, ch:sxChangedF(F)}; }), old=E.sid ? sxAll4(E.sid) : [];
+    if(E.sid && !old.length){ sxEdClose(); return; }                                            /* removed on another device meanwhile */
+    var say=E.sid ? ["sess_fix",{}] : sxSay(L, E.d), now=old.length ? old[0].t : Date.now(), id=function(){ return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); };
+    old.forEach(function(e){ sxOwn(sxKey(e.agent)); });
+    L.forEach(function(o){ if(o.ch) sxPut(o.k, o, o.was ? o.was.t : Date.now()); });
+    var g=L.length>1 ? (old[0] && old[0].g) || "g"+id() : "", keep={}, add=[];
+    L.forEach(function(o,j){ var e=old.filter(function(x){ return sxKey(x.agent)===o.k; })[0]; if(e){ keep[e.id]=1; return; }
+      var n={id:id()+j, d:E.d, t:now+j, agent:o.name, sort:o.sort, h:o.h, w:o.w, m:o.m, a:o.a}; if(g) n.g=g; add.push(n); });
+    state.sessions=sxList().filter(function(e){ return keep[e.id] || !old.some(function(o){ return o.id===e.id; }); }).map(function(e){ if(!keep[e.id] || (e.g||"")===g) return e; var o=Object.assign({}, e); if(g) o.g=g; else delete o.g; return o; }).concat(add);
+    fb("on"); sxChanged(say); sxEdClose();
+  }
+  function sxSaveAgent(){
+    var E=SX.ed, F=E.L[0], o={name:F.name, sort:F.sort, h:+F.h, w:+F.w, m:F.m, a:F.a}, n=sxKey(F.name), from=E.from, there=n!==from ? sxPerson(n) : null, was=F.was;
+    if(!from){
+      if(there){ fb("deny"); toast(there.name+" is already in Records."); return; }
+      var P=sxPeople(), top=P.reduce(function(m,g){ return Math.max(m,g.ix); },0), x=sxIndex(o);
+      sxPut(n,o); fb("on"); sxChanged(P.length>=3 && x>top ? ["sess_best",{sxi:sxFmt(x),sxpb:sxFmt(top)}] : ["sess_new",{sxi:sxFmt(x)}]); sxEdClose(); return;
+    }
+    if(there){ ask("Join with "+there.name+"?", was.name+"'s sessions go under "+there.name+", with "+there.name+"'s details.", "Join", function(){ sxMove(from, n, there.name); sxOwn(n); sxWrite(n, Object.assign({}, sxItem(n), {x:sxExtra(n)+was.x})); sxWrite(from,{x:0}); if(SX.agent===from) SX.agent=n; sxEdClose(); sxChanged(); }); return; }
+    if(n!==from || F.name!==was.name) sxMove(from, n, F.name);
+    sxPut(n, o, was.t, was.x); if(n!==from){ sxWrite(from,{x:0}); if(SX.agent===from) SX.agent=n; }
+    fb("on"); sxChanged(sxIndex(o)>was.ix ? ["sess_up",{sxi:sxFmt(sxIndex(o)),sxap:sxFmt(was.ix)}] : null); sxEdClose();
+  }
+  function sxMove(from, to, name){                         /* the sessions of one name under another; both in one session: once */
+    var seen={}; if(from!==to) sxOf(to).forEach(function(e){ if(e.g) seen[e.g]=1; });
+    state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==from || !e.g || !seen[e.g]; }).map(function(e){ return sxKey(e.agent)===from && e.agent!==name ? Object.assign({}, e, {agent:name}) : e; });
+  }
+  function sxRemove(id, then){                             /* the event goes, for everyone in it; its agents stay */
+    var l=sxAll4(id), ids={}; if(!l.length) return; l.forEach(function(e){ ids[e.id]=1; });
+    ask("Remove this session?", (l[0].d ? fmtDay(l[0].d) : "No date")+" · "+l.map(function(e){ return e.agent; }).join(", ")+(l.length>1 ? ". It goes for "+(l.length===2 ? "both" : "all "+l.length)+" agents." : ""), "Remove", function(){
+      l.forEach(function(e){ sxOwn(sxKey(e.agent)); }); state.sessions=sxList().filter(function(x){ return !ids[x.id]; }); if(then) then(); sxChanged(); });
+  }
+  function sxDropAgent(k){
+    var g=sxPerson(k); if(!g) return; var sh=g.s.some(function(e){ return sxWith(e).length; });
+    ask("Remove "+g.name+"?", (g.n ? "Their details and "+plural(g.n,"session")+" go too." : "Their details go too.")+(sh ? " Sessions with others stay with the others." : ""), "Remove", function(){ state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==k; }); sxWrite(k,{x:0}); sxUp(); sxChanged(); });
+  }
+  function sxCount(n){                                     /* the count as typed or stepped; the listed sessions are its floor */
+    var g=sxPerson(SX.agent); if(!g) return; n=Math.min(9999, Math.round(+n)||0);
+    if(n<g.s.length){ fb("deny"); toast(plural(g.s.length,"session")+(g.s.length===1 ? " is" : " are")+" listed below. Remove them there."); n=g.s.length; }
+    if(n===g.n){ sxPage(); return; }
+    fb("tap"); sxOwn(g.k); sxWrite(g.k, Object.assign({}, sxItem(g.k), {x:n-g.s.length})); sxChanged();
+  }
+  function sxChanged(say){ actNow(); say=say||["sess_fix",{}]; voiceEvent("xeron",say[0],say[1]); save(); renderXrStreaks(); renderQartaq(); drawXrChart(); if(VIEW==="cl") renderCl(); sxPage(); }
+  function sxEdClose(){ SX.ed=null; sheetClose("sessEd"); }
+  /* what the voices read about sessions; the undated ones count only toward the total */
   function sxFacts(){
-    var t=dayKey(), l=sxList(), dated=sxEvents(l).filter(function(e){ return e.d && e.d<=t; }), mo=t.slice(0,7), from=xrDays()[0].date, by={}, S={n:0, m:0, all:sxTotal(), dated:dated.length, best:null, bestD:""};
+    var t=dayKey(), dated=sxEvents().filter(function(e){ return e.d && e.d<=t; }), mo=t.slice(0,7), from=xrDays()[0].date, by={}, S={n:0, m:0, all:sxTotal(), dated:dated.length, best:null, bestD:""};
     dated.forEach(function(e){ by[e.d]=(by[e.d]||0)+1; if(e.d===t) S.n++; if(e.d.slice(0,7)===mo) S.m++; });
-    l.forEach(function(e){ var x=sxIndex(e); if(S.best===null || x>S.best || (x===S.best && e.d && e.d<S.bestD)){ S.best=x; S.bestD=e.d||""; } });
+    sxPeople().forEach(function(g){ if(S.best!==null && g.ix<=S.best) return; var ds=g.s.map(function(e){ return e.d; }).filter(Boolean).sort(); S.best=g.ix; S.bestD=g.s.length===ds.length && !g.x ? ds[0]||"" : ""; });
     var days=Object.keys(by).sort(), last=days[days.length-1];
     S.span=dayNum(t)-dayNum(from)+1; S.avg=dated.filter(function(e){ return e.d>=from; }).length/Math.max(1,S.span/30.44);
     S.gap=last ? dayNum(t)-dayNum(last) : null; S.bestAgo=S.bestD ? dayNum(t)-dayNum(S.bestD) : null;
@@ -7420,62 +7495,20 @@ html.lkm .wh{overflow:hidden}
     S.m1=cnt(m1); S.m2=cnt(m2); S.two=from<=m2+"-01";
     return S;
   }
-  function sxSay(L, d){                                     /* the entry about to be written: what kind of moment it is */
-    var o=L.reduce(function(a,b){ return sxIndex(b)>sxIndex(a) ? b : a; });
-    var l=sxList(), k=sxKey(o.agent), mine=l.filter(function(e){ return sxKey(e.agent)===k; }), top=function(a){ return a.reduce(function(m,e){ return Math.max(m,sxIndex(e)); },0); };
-    var x=sxIndex(o), pb=top(l), ap=top(mine), n=d ? sxOn(d)+1 : 0;
-    var kind = !d ? "sess_arch" : !l.length ? "sess_first" : l.length>=3 && x>pb ? "sess_best" : L.length>1 ? "sess_many" : !mine.length ? "sess_new" : x>ap ? "sess_up" : n>1 ? "sess_more" : mine.length>=2 && vHash(d+"|sx")%2 ? "sess_again" : "sess";
-    return [kind, {sxi:sxFmt(x), sxpb:sxFmt(pb), sxap:sxFmt(ap), sxan:mine.length+sxExtra(k)+1, sxp:vWord(L.length)}];
-  }
-  function sxSave(){
-    if(!SX.ed) return; var bad=sxOpenOnes(); if(bad.length){ if(sxFull(SX.ed)) sxGo(SX.grp.indexOf(bad[0])); return; }
-    if(!Array.isArray(state.sessions)) state.sessions=[];
-    var L=SX.grp.map(function(E){ return {agent:E.agent, sort:E.sort, h:+E.h, w:+E.w, m:E.m, a:E.a}; }), many=L.length>1, base=SX.sid ? sxList().filter(function(e){ return e.id===SX.sid; })[0] : null, old=base ? [base].concat(sxWith(base)) : [];
-    if(SX.sid && !base){ sxEdClose(); return; }                                                 /* removed on another device meanwhile */
-    var say=base ? ["sess_fix",{}] : sxSay(L, SX.d), now=base ? base.t : Date.now(), id=function(){ return "x"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }, by={}, add=[], keep={};
-    var g=many ? (base && base.g) || "g"+id() : "";
-    SX.grp.forEach(function(E,i){ var o=L[i]; if(g) o.g=g; if(E.id && old.some(function(e){ return e.id===E.id; })){ by[E.id]=o; keep[E.id]=1; } else add.push(Object.assign({id:id()+i, d:SX.d, t:now+i}, o)); });
-    state.sessions=sxList().filter(function(e){ return keep[e.id] || !old.some(function(o){ return o.id===e.id; }); }).map(function(e){ if(!by[e.id]) return e; var o=Object.assign({}, e, by[e.id]); if(!g) delete o.g; return o; }).concat(add);
-    SX.grp.forEach(function(E){                              /* their last session took another name: the count goes along */
-      var from=E.id ? sxKey(E.from) : "", to=sxKey(E.agent); if(!from || from===to || sxOf(from).length) return;
-      sxSetExtra(to, sxExtra(to)+sxExtra(from)); sxSetExtra(from,0); if(SX.agent===from) SX.agent=to;
-    });
-    old.forEach(function(e){ var k=sxKey(e.agent); if(!sxOf(k).length) sxSetExtra(k,0); });
-    var gone=SX.agent!==null && !sxOf(SX.agent).length; if(gone) sxUp();
-    fb("on"); sxChanged(say); sxEdClose();
-  }
-  function sxChanged(say){ actNow(); say=say||["sess_fix",{}]; voiceEvent("xeron",say[0],say[1]); save(); renderXrStreaks(); renderQartaq(); drawXrChart(); if(VIEW==="cl") renderCl(); sxPage(); }
-  function sxEdClose(){ SX.ed=null; SX.sid=null; sheetClose("sessEd"); }
-  /* Records, two levels. The list: one row an agent, by index; a heading sorts by its column, chips narrow it to
-     one assortment, a search box joins once there are many. An agent's own page: the count, set by hand if need
-     be, and every session entered, each with its edit and remove. */
-  var SX_PEN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.6-2.8 7-7a1.4 1.4 0 0 1 2 0l.2.2a1.4 1.4 0 0 1 0 2l-7 7L3 13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      SX_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      SX_BIN='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function sxAttr(v){ return goalEsc(v).replace(/"/g,"&quot;"); }
-  function sxAgents(){
-    var by={}; sxList().forEach(function(e){ var k=sxKey(e.agent), g=by[k]=by[k]||{k:k, name:e.agent, s:[], ix:-1, sorts:[]}; g.s.push(e); g.ix=Math.max(g.ix, sxIndex(e)); });
-    return Object.keys(by).map(function(k){
-      var g=by[k], so={}; g.s.sort(function(a,b){ return (b.d||"").localeCompare(a.d||"") || (b.t||0)-(a.t||0); }).forEach(function(e){ var q=sxKey(e.sort); if(!so[q]){ so[q]=1; g.sorts.push(e.sort); } });
-      g.n=g.s.length+sxExtra(k); return g;
-    });
-  }
+
+  /* ---- Records: the store ----
+     First the agents, one row each; under each agent, their details and the sessions they were in. */
   function sxPage(){
     if(document.getElementById("sx").hidden && !SX.opening) return;
-    var host=document.getElementById("sxBody"), g=SX.agent===null ? null : sxAgents().filter(function(a){ return a.k===SX.agent; })[0], act=document.activeElement, keep=act && host.contains(act) && act.id;
-    if(!g){ SX.agent=null; SX.ren=false; }
-    var ti=document.getElementById("sxTitle"), re=document.getElementById("sxRen"), pen=document.getElementById("sxPen");
-    ti.textContent=g ? g.name : "Records"; ti.hidden=SX.ren; if(re.hidden===SX.ren){ re.hidden=!SX.ren; if(SX.ren) re.value=g.name; }
-    pen.hidden=!g; pen.innerHTML=SX.ren ? SX_OK : SX_PEN; pen.title=SX.ren ? "Save" : "Rename"; pen.setAttribute("aria-label", pen.title);
-    document.getElementById("sxAdd").hidden=SX.ren || !sxList().length;
+    var host=document.getElementById("sxBody"), g=SX.agent===null ? null : sxPerson(SX.agent), act=document.activeElement, keep=act && host.contains(act) && act.id;
+    if(!g) SX.agent=null;
+    document.getElementById("sxTitle").textContent=g ? g.name : "Records"; document.getElementById("sxAdd").hidden=!!g;
     if(g) sxOne(host,g); else sxAll(host);
     if(keep && document.getElementById(keep)) document.getElementById(keep).focus({preventScroll:true});
   }
-  /* the list */
   function sxAll(host){
-    var l=sxList();
-    if(!l.length){ host.innerHTML='<div class="sx-none"><p>No sessions yet.</p><button type="button" class="sx-btn" data-r="new">Add a session</button></div>'; return; }
-    var A=sxAgents(), S=sxMemory("sort"), many=A.length>=8; if(!many) SX.q=""; if(S.length<2 || !S.some(function(v){ return sxKey(v)===SX.so; })) SX.so="";
+    var A=sxPeople(), S=sxSorts(), many=A.length>=8; if(!many) SX.q=""; if(S.length<2 || !S.some(function(v){ return sxKey(v)===SX.so; })) SX.so="";
+    if(!A.length){ host.innerHTML='<div class="sx-none"><p>No agents yet.</p><button type="button" class="sx-btn" data-r="agent">Add an agent</button></div>'; return; }
     host.innerHTML='<p class="sx-sum">'+plural(A.length,"agent")+' · '+plural(sxTotal(),"session")+'</p>'+
       (many ? '<input id="sxQ" class="sx-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search agents" aria-label="Search agents" dir="auto" value="'+sxAttr(SX.q)+'">' : '')+
       (S.length>1 ? '<div class="sx-fl" role="group" aria-label="Assortment"><button type="button" class="we-chip'+(SX.so ? '' : ' on')+'" data-so="" aria-pressed="'+!SX.so+'">All</button>'+S.map(function(v){ var on=sxKey(v)===SX.so; return '<button type="button" class="we-chip'+(on ? ' on' : '')+'" data-so="'+sxAttr(sxKey(v))+'" aria-pressed="'+on+'" dir="auto">'+goalEsc(v)+'</button>'; }).join("")+'</div>' : '')+
@@ -7483,62 +7516,31 @@ html.lkm .wh{overflow:hidden}
     sxTable(A);
   }
   function sxTable(A){
-    var q=sxKey(SX.q), dir=SX.up ? 1 : -1, val={ag:function(g){ return g.name; }, so:function(g){ return g.sorts.join(", "); }, n:function(g){ return g.n; }, ix:function(g){ return g.ix; }}[SX.by];
-    A=(A||sxAgents()).filter(function(g){ return (!q || g.k.indexOf(q)>=0) && (!SX.so || g.sorts.some(function(v){ return sxKey(v)===SX.so; })); });
-    A.sort(function(a,b){ var x=val(a), y=val(b); return (typeof x==="string" ? x.localeCompare(y) : x-y)*dir || b.ix-a.ix || b.n-a.n || a.name.localeCompare(b.name); });
+    var q=sxKey(SX.q), dir=SX.up ? 1 : -1, f={ag:"name", so:"sort", n:"n", ix:"ix"}[SX.by];
+    A=(A||sxPeople()).filter(function(g){ return (!q || g.k.indexOf(q)>=0) && (!SX.so || sxKey(g.sort)===SX.so); });
+    A.sort(function(a,b){ return (f==="name" || f==="sort" ? String(a[f]).localeCompare(String(b[f])) : a[f]-b[f])*dir || b.ix-a.ix || b.n-a.n || a.name.localeCompare(b.name); });
     var hd=[["ag","Agent"],["so","Assortment"],["n","Session"],["ix","Index"]].map(function(c){ var on=SX.by===c[0]; return '<button type="button" id="sxBy-'+c[0]+'" data-by="'+c[0]+'"'+(on ? ' class="on" aria-label="'+c[1]+', '+(SX.up ? "ascending" : "descending")+'"' : '')+'>'+c[1]+(on ? '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="'+(SX.up ? 'M2 6.5L5 3.5l3 3' : 'M2 3.5l3 3 3-3')+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '')+'</button>'; }).join("");
     document.getElementById("sxTab").innerHTML='<div class="sx-r sx-hd">'+hd+'<span></span></div>'+(A.length ? A.map(function(g){
-      return '<button type="button" class="sx-r sx-a" data-agent="'+sxAttr(g.k)+'"><span dir="auto">'+goalEsc(g.name)+'</span><span class="so" dir="auto">'+goalEsc(g.sorts.join(", "))+'</span><span class="n">'+g.n+'</span><span class="ix">'+sxFmt(g.ix)+'</span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 3.5L7 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'; }).join("") : '<p class="wh-none">No agent matches.</p>');
+      return '<button type="button" class="sx-r sx-a" data-agent="'+sxAttr(g.k)+'"><span dir="auto">'+goalEsc(g.name)+'</span><span class="so" dir="auto">'+goalEsc(g.sort)+'</span><span class="n">'+g.n+'</span><span class="ix">'+sxFmt(g.ix)+'</span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2.5 3.5L7 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'; }).join("") : '<p class="wh-none">No agent matches.</p>');
   }
-  /* one agent */
   function sxOne(host,g){
-    var x=g.n-g.s.length;
-    host.innerHTML='<div class="wh-card sx-top"><div><p class="sx-k">Index</p><b class="sx-big">'+sxFmt(g.ix)+'</b></div><div><p class="sx-k" id="sxCntL">Sessions</p><div class="sx-cnt"><button type="button" class="step'+(x ? '' : ' off')+'" id="sxLess" aria-label="One less">−</button><input id="sxCnt" type="text" inputmode="numeric" autocomplete="off" maxlength="4" enterkeyhint="done" aria-labelledby="sxCntL" value="'+g.n+'"><button type="button" class="step plus" id="sxMore" aria-label="One more">+</button></div></div>'+
-      (x ? '<p class="sx-x">'+g.s.length+' with details below, '+x+' counted only.</p>' : '')+'</div>'+
-      '<div class="wh-card sx-l2"><h3 class="wh-gh">With details <span>'+g.s.length+'</span></h3>'+g.s.map(function(e){ var v=sxIndex(e);
-        return '<div class="sx-s" data-id="'+e.id+'"><div><p dir="auto">'+(e.d ? clDate(e.d,{month:"short",day:"numeric",year:"numeric"}) : "Archive")+' · '+goalEsc(e.sort)+'</p><p class="m"><i>H</i> '+sxFmt(e.h)+' <i>W</i> '+sxFmt(e.w)+' <i>M</i> '+e.m+' <i>A</i> '+e.a+'</p>'+(sxWith(e).length ? '<p class="w" dir="auto">with '+sxWith(e).map(function(o){ return goalEsc(o.agent); }).join(", ")+'</p>' : '')+'</div><span class="v'+(v===g.ix ? ' hi' : '')+'">'+sxFmt(v)+'</span><span class="sx-tl"><button type="button" data-s="edit" aria-label="Edit session" title="Edit">'+SX_PEN+'</button><button type="button" data-s="del" aria-label="Remove session" title="Remove">'+SX_BIN+'</button></span></div>'; }).join("")+'</div>'+
+    host.innerHTML='<div class="wh-card sx-pf"><div class="sx-pt"><div><p class="sx-k">Index</p><b class="sx-big">'+sxFmt(g.ix)+'</b></div><button type="button" class="sx-ed" data-r="edit">'+SX_PEN+'Edit</button></div>'+
+      '<dl class="sx-dl"><div class="wide"><dt>Assortment</dt><dd dir="auto">'+goalEsc(g.sort)+'</dd></div><div><dt>H</dt><dd>'+sxFmt(g.h)+'</dd></div><div><dt>W</dt><dd>'+sxFmt(g.w)+'</dd></div><div><dt>M</dt><dd>'+g.m+'</dd></div><div><dt>Artifice</dt><dd>'+g.a+'</dd></div></dl></div>'+
+      '<div class="wh-card sx-l2"><div class="sx-sh"><h3 id="sxCntL">Sessions</h3><div class="sx-cnt"><button type="button" class="step'+(g.x ? '' : ' off')+'" id="sxLess" aria-label="One less">−</button><input id="sxCnt" type="text" inputmode="numeric" autocomplete="off" maxlength="4" enterkeyhint="done" aria-labelledby="sxCntL" value="'+g.n+'"><button type="button" class="step plus" id="sxMore" aria-label="One more">+</button></div></div>'+
+      (g.x ? '<p class="sx-x">'+(g.s.length ? g.s.length+' listed, ' : '')+g.x+' counted only</p>' : '')+
+      g.s.map(function(e){ var w=sxWith(e); return '<div class="sx-s" data-id="'+e.id+'"><div><p'+(e.d ? '' : ' class="nd"')+'>'+sxDay(e.d)+'</p>'+(w.length ? '<p class="w" dir="auto">with '+w.map(function(o){ return goalEsc(o.agent); }).join(", ")+'</p>' : '')+'</div><span class="sx-tl"><button type="button" data-s="edit" aria-label="Edit session" title="Edit">'+SX_PEN+'</button><button type="button" data-s="del" aria-label="Remove session" title="Remove">'+SX_BIN+'</button></span></div>'; }).join("")+
+      '<button type="button" class="sx-pl" data-r="here">+ Add a session without a date</button></div>'+
       '<button type="button" class="sx-rm" data-r="del">Remove agent</button>';
-  }
-  /* the count as typed or stepped; the sessions entered one by one are its floor */
-  function sxCount(n){
-    var k=SX.agent, own=sxOf(k).length, was=own+sxExtra(k); n=Math.min(9999, Math.round(+n)||0);
-    if(n<own){ fb("deny"); toast(own===1 ? "One session is entered with details. Remove it below." : own+" sessions are entered with details. Remove them below."); n=own; }
-    if(n===was){ sxPage(); return; }
-    fb("tap"); sxSetExtra(k, n-own); sxChanged();
-  }
-  function sxRemove(id, then){                              /* the session goes for everyone in it; to take out one agent, edit it */
-    var e=sxList().filter(function(x){ return x.id===id; })[0]; if(!e) return; var all=[e].concat(sxWith(e)), ids={}, rest=all.slice(1).map(function(o){ return o.agent; });
-    all.forEach(function(o){ ids[o.id]=1; }); var last=all.filter(function(o){ return sxOf(sxKey(o.agent)).every(function(x){ return ids[x.id]; }); });
-    var sub=e.agent+(rest.length ? " with "+rest.join(", ") : "")+" · "+(e.d ? fmtDay(e.d) : "Archive")+(rest.length ? ". It goes for "+(rest.length===1 ? "both" : "all "+all.length)+" agents." : "")+(!last.length ? "" : rest.length ? " No other details for "+last.map(function(o){ return o.agent; }).join(", ")+", so they leave the list." : ". It's the only one with details, so the agent goes too.");
-    ask("Remove this session?", sub, "Remove", function(){
-      state.sessions=sxList().filter(function(x){ return !ids[x.id]; }); last.forEach(function(o){ sxSetExtra(sxKey(o.agent),0); }); if(then) then(); if(SX.agent!==null && !sxOf(SX.agent).length) sxUp(); sxChanged(); });
-  }
-  function sxRename(v){                                    /* the name is on every session of the agent; an agent already there takes them in */
-    var k=SX.agent; v=String(v||"").trim().replace(/\s+/g," "); SX.ren=false; if(!v || k===null){ sxPage(); return; }
-    var n=sxKey(v), there=n!==k && sxOf(n)[0];
-    var go=function(){
-      var name=there ? there.agent : v, x=sxExtra(k); if(sxOf(k).every(function(e){ return e.agent===name; })){ sxPage(); return; }
-      state.sessions=sxList().map(function(e){ return sxKey(e.agent)===k && e.agent!==name ? Object.assign({}, e, {agent:name}) : e; });
-      if(there){ var best={}; sxOf(n).forEach(function(e){ if(e.g && (!best[e.g] || sxIndex(e)>sxIndex(best[e.g]))) best[e.g]=e; });      /* both were in one session: one entry stays, the higher */
-        state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==n || !e.g || best[e.g].id===e.id; }); }
-      if(n!==k){ sxSetExtra(n, (there ? sxExtra(n) : 0)+x); sxSetExtra(k,0); } SX.agent=n; sxChanged();
-    };
-    if(there){ sxPage(); ask("Join with "+there.agent+"?", "Both agents' sessions go under one name.", "Join", go); } else go();
-  }
-  function sxDrop1(k){
-    var l=sxOf(k); if(!l.length) return;
-    var sh=l.filter(function(e){ return sxWith(e).length; }).length;
-    ask("Remove "+l[0].agent+"?", plural(l.length+sxExtra(k),"session")+" will be removed too."+(sh ? " Shared ones stay with the other agents." : ""), "Remove", function(){ state.sessions=sxList().filter(function(e){ return sxKey(e.agent)!==k; }); sxSetExtra(k,0); sxUp(); sxChanged(); });
   }
   function sxPush(){ try{ history.pushState({sx:SX.n+1},""); SX.n++; }catch(e){} }
   function sxSlide(){ var b=document.getElementById("sxBody"); b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); }
-  function sxInto(k){ var p=document.getElementById("sx"); SX.y=p.scrollTop; SX.agent=k; SX.ren=false; sxPush(); sxPage(); p.scrollTop=0; sxSlide(); }
+  function sxInto(k){ var p=document.getElementById("sx"); SX.y=p.scrollTop; SX.agent=k; sxPush(); sxPage(); p.scrollTop=0; sxSlide(); }
   function sxStep(){                                       /* one level up: from an agent to the list, from the list out */
-    if(SX.agent!==null){ SX.agent=null; SX.ren=false; sxPage(); document.getElementById("sx").scrollTop=SX.y; sxSlide(); } else sxHide();
+    if(SX.agent!==null){ SX.agent=null; sxPage(); document.getElementById("sx").scrollTop=SX.y; sxSlide(); } else sxHide();
   }
-  function sxUp(){ if(SX.n>0){ try{ SX.skip=(SX.skip||0)+1; SX.n--; history.back(); }catch(e){ SX.skip--; } } sxStep(); }
+  function sxUp(){ if(SX.n>0){ try{ SX.skip++; SX.n--; history.back(); }catch(e){ SX.skip--; } } sxStep(); }
   function sxOpen(){
-    var p=document.getElementById("sx"); SX.agent=null; SX.ren=false; SX.q=""; SX.so=""; SX.by="ix"; SX.up=false; SX.opening=true; sxPage(); SX.opening=false;
+    var p=document.getElementById("sx"); SX.agent=null; SX.q=""; SX.so=""; SX.by="ix"; SX.up=false; SX.opening=true; sxPage(); SX.opening=false;
     clearTimeout(SX.t); p.hidden=false; p.scrollTop=0; void p.offsetWidth; p.classList.add("in"); document.documentElement.classList.add("wh-on"); if(!SX.n) sxPush();
   }
   function sxHide(){
@@ -7547,63 +7549,63 @@ html.lkm .wh{overflow:hidden}
   }
   function buildSessions(){
     var $=function(i){ return document.getElementById(i); }, md=$("sessEd"), page=$("sx");
-    $("sxPlus").addEventListener("click",function(){ if(shut()) return; fb("tap"); sxEdit(null,false); });
+    $("sxPlus").addEventListener("click",function(){ if(shut()) return; fb("tap"); sxNew(dayKey()); });
     $("sxRec").addEventListener("click",function(){ fb("tap"); sxOpen(); });
-    $("sxBack").addEventListener("click",function(){ fb("tap"); if(SX.ren){ SX.ren=false; sxPage(); return; } sxUp(); });
-    $("sxAdd").addEventListener("click",function(){ fb("tap"); var l=SX.agent===null ? [] : sxOf(SX.agent); sxEdit(null,true,l.length ? l[0].agent : ""); });
+    $("sxBack").addEventListener("click",function(){ fb("tap"); sxUp(); });
+    $("sxAdd").addEventListener("click",function(ev){ var b=ev.target.closest("[data-r]"); if(!b) return; fb("tap"); if(b.dataset.r==="agent") sxAgentEdit(null); else sxNew(""); });
     $("sxX").addEventListener("click",sxEdClose);
+    /* Records */
     $("sxBody").addEventListener("click",function(ev){
       var t=ev.target, b=t.closest("[data-agent]"); if(b){ fb("tap"); sxInto(b.dataset.agent); return; }
       b=t.closest("[data-by]"); if(b){ fb("tap"); var c=b.dataset.by; if(SX.by===c) SX.up=!SX.up; else { SX.by=c; SX.up=c==="ag" || c==="so"; } sxTable(); $("sxBy-"+c).focus({preventScroll:true}); return; }
       b=t.closest("[data-so]"); if(b){ fb("tap"); SX.so=b.dataset.so; [].forEach.call(b.parentNode.children,function(x){ var on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); sxTable(); return; }
       b=t.closest("[data-s]"); if(b){ fb("tap"); var id=b.closest("[data-id]").dataset.id; if(b.dataset.s==="edit") sxEdit(id); else sxRemove(id); return; }
-      b=t.closest("[data-r]"); if(b){ fb("tap"); if(b.dataset.r==="new") sxEdit(null,true); else sxDrop1(SX.agent); return; }
-      b=t.closest("#sxLess,#sxMore"); if(b) sxCount(sxOf(SX.agent).length+sxExtra(SX.agent)+(b.id==="sxMore" ? 1 : -1));
+      b=t.closest("[data-r]"); if(b){ fb("tap"); var r=b.dataset.r; if(r==="agent") sxAgentEdit(null); else if(r==="edit") sxAgentEdit(SX.agent); else if(r==="here") sxNew("",SX.agent); else sxDropAgent(SX.agent); return; }
+      b=t.closest("#sxLess,#sxMore"); if(b){ var g=sxPerson(SX.agent); if(g) sxCount(g.n+(b.id==="sxMore" ? 1 : -1)); }
     });
     $("sxBody").addEventListener("input",function(ev){ var i=ev.target; if(i.id==="sxQ"){ SX.q=i.value; sxTable(); } else if(i.id==="sxCnt"){ var v=sxNum(i.value).split(".")[0]; if(v!==i.value) i.value=v; } });
     $("sxBody").addEventListener("focusin",function(ev){ if(ev.target.id==="sxCnt") ev.target.select(); });
     $("sxBody").addEventListener("change",function(ev){ if(ev.target.id==="sxCnt" && SX.agent!==null){ if(ev.target.value==="") sxPage(); else sxCount(ev.target.value); } });
-    $("sxBody").addEventListener("keydown",function(ev){ if(ev.target.id!=="sxCnt") return; if(ev.key==="Enter"){ ev.preventDefault(); ev.target.blur(); } else if(ev.key==="Escape"){ ev.stopPropagation(); ev.target.value=sxOf(SX.agent).length+sxExtra(SX.agent); ev.target.blur(); } });
-    $("sxPen").addEventListener("mousedown",function(ev){ ev.preventDefault(); });
-    $("sxPen").addEventListener("click",function(){ fb("tap"); if(SX.ren){ sxRename($("sxRen").value); return; } SX.ren=true; sxPage(); $("sxRen").focus(); $("sxRen").select(); });
-    $("sxRen").addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); sxRename(this.value); } else if(ev.key==="Escape"){ ev.stopPropagation(); SX.ren=false; sxPage(); } });
-    [["sxH","h"],["sxW","w"]].forEach(function(q){ $(q[0]).addEventListener("input",function(){ var v=sxNum(this.value); if(v!==this.value) this.value=v; if(SX.ed){ SX.ed[q[1]]=v; sxFoot(); } }); });
-    /* the agent's field: the first tap opens the list and keeps the phone's keyboard down; typing narrows it */
-    var ag=$("sxAg"), box=$("sxList"), again=false;
+    $("sxBody").addEventListener("keydown",function(ev){ if(ev.target.id!=="sxCnt") return; if(ev.key==="Enter"){ ev.preventDefault(); ev.target.blur(); } else if(ev.key==="Escape"){ ev.stopPropagation(); var g=sxPerson(SX.agent); ev.target.value=g ? g.n : ""; ev.target.blur(); } });
+    /* adding agents to a session: the first tap opens the list and keeps the phone's keyboard down; typing narrows it */
+    var ag=$("sxAg"), box=$("sxList"), again=false, some=function(){ return sxPeople().length>0; };
     var kbd=function(){ again=true; ag.inputMode="text"; ag.blur(); ag.focus(); again=false; };
-    ag.addEventListener("pointerdown",function(ev){ if(document.activeElement!==ag) ag.inputMode=sxList().length && ev.pointerType!=="mouse" ? "none" : "text"; else if(ag.inputMode==="none") setTimeout(kbd,0); });
-    ag.addEventListener("focus",function(){ if(!again && SX.ed) sxDrop(sxList().length>0); });
-    ag.addEventListener("click",function(){ if(SX.ed && box.hidden) sxDrop(sxList().length>0); });
-    ag.addEventListener("input",function(){ if(!SX.ed) return; sxAgent(ag.value,true); sxDrop(sxList().length>0, ag.value); });
-    ag.addEventListener("blur",function(){ if(again || !SX.ed) return; if(sxTwice(SX.ed)){ toast(SX.ed.agent+" is already in this session."); sxAgent(""); } ag.value=SX.ed.agent; sxDrop(false); });
+    ag.addEventListener("pointerdown",function(ev){ if(document.activeElement!==ag) ag.inputMode=some() && ev.pointerType!=="mouse" ? "none" : "text"; else if(ag.inputMode==="none") setTimeout(kbd,0); });
+    ag.addEventListener("focus",function(){ if(!again && SX.ed) sxDrop(some()); });
+    ag.addEventListener("click",function(){ if(SX.ed && box.hidden) sxDrop(some()); });
+    ag.addEventListener("input",function(){ if(SX.ed) sxDrop(some(), ag.value); });
+    ag.addEventListener("blur",function(){ if(again || !SX.ed) return; var v=ag.value; sxDrop(false); sxTake(v); });
     ag.addEventListener("keydown",function(ev){
       var o=[].slice.call(box.children), i=o.findIndex(function(b){ return b.classList.contains("at"); });
       if(ev.key==="Enter"){ ev.preventDefault(); if(!box.hidden && i>=0) o[i].click(); else ag.blur(); }
-      else if((ev.key==="ArrowDown" || ev.key==="ArrowUp") && sxList().length){ ev.preventDefault(); if(box.hidden){ sxDrop(true); return; } var n=(i+(ev.key==="ArrowDown" ? 1 : i<0 ? 0 : -1)+o.length)%o.length; if(i>=0) o[i].classList.remove("at"); o[n].classList.add("at"); o[n].scrollIntoView({block:"nearest"}); }
-      else if(ev.key==="Escape" && !box.hidden){ ev.stopPropagation(); sxDrop(false); }
+      else if((ev.key==="ArrowDown" || ev.key==="ArrowUp") && some()){ ev.preventDefault(); if(box.hidden){ sxDrop(true); return; } var n=(i+(ev.key==="ArrowDown" ? 1 : i<0 ? 0 : -1)+o.length)%o.length; if(i>=0) o[i].classList.remove("at"); o[n].classList.add("at"); o[n].scrollIntoView({block:"nearest"}); }
+      else if(ev.key==="Escape" && !box.hidden){ ev.stopPropagation(); ag.value=""; sxDrop(false); }
     });
     box.addEventListener("mousedown",function(ev){ ev.preventDefault(); });                /* the field keeps the focus */
     box.addEventListener("click",function(ev){
       var b=ev.target.closest("button"); if(!b || !SX.ed) return; fb("tap");
-      if(b.dataset.newAgent){ if(sxKey(ag.value) && sxKey(ag.value)!==SX.ed.src){ ag.blur(); return; } ag.value=""; sxAgent("",true); sxDrop(false); kbd(); return; }
-      sxAgent(b.dataset.a); ag.blur(); sxDrop(false);
+      if(b.dataset.newAgent){ if(sxKey(ag.value)) ag.blur(); else { sxDrop(false); kbd(); } return; }
+      ag.value=""; ag.blur(); sxDrop(false); sxTake(b.dataset.pick);
     });
     $("sxDn").addEventListener("mousedown",function(ev){ ev.preventDefault(); });
-    $("sxDn").addEventListener("click",function(){ if(!SX.ed) return; if(!box.hidden){ ag.blur(); sxDrop(false); return; } if(sxList().length) ag.inputMode=matchMedia("(pointer: coarse)").matches ? "none" : "text"; ag.focus(); });
+    $("sxDn").addEventListener("click",function(){ if(!SX.ed) return; if(!box.hidden){ ag.value=""; ag.blur(); sxDrop(false); return; } if(some()) ag.inputMode=matchMedia("(pointer: coarse)").matches ? "none" : "text"; ag.focus(); });
+    /* details */
+    $("sxNm").addEventListener("input",function(){ if(SX.ed && SX.ed.mode==="a"){ SX.ed.L[0].name=sxName(this.value); sxFoot(); } });
+    md.addEventListener("input",function(ev){
+      var i=ev.target, c=i.closest("[data-i]"), F=SX.ed && c && SX.ed.L[+c.dataset.i], n=i.dataset.n; if(!F || !n) return; var v=sxNum(i.value);
+      if(n==="m"){ v=v.split(".")[0].replace(/^0+/,""); if(+v>10) v=F.m ? String(F.m) : ""; }      /* a whole number, 1 to 10; a digit that would pass 10 isn't taken */
+      if(v!==i.value) i.value=v; F[n]=n==="m" ? +v||0 : v; sxFoot();
+    });
     md.addEventListener("click",function(ev){
       var E=SX.ed, t=ev.target; if(t===md){ sxEdClose(); return; } if(!E) return;
-      var b=t.closest("[data-plus]"); if(b){ E.add[b.dataset.plus]=true; sxChips(b.dataset.plus); md.querySelector('[data-new="'+b.dataset.plus+'"]').focus(); return; }
-      b=t.closest("[data-f]"); if(b){ fb("tap"); sxPick(b.dataset.f,b.dataset.v); return; }
-      b=t.closest("#sxAlso"); if(b){ fb("tap"); sxAlso(); return; }
-      b=t.closest("[data-out]"); if(b){ fb("tap"); var o=+b.dataset.out; SX.grp.splice(o,1); document.querySelectorAll("#sessEd [data-new]").forEach(function(x){ x.remove(); }); sxGo(o ? o-1 : 0); return; }
-      b=t.closest("[data-tab]"); if(b){ fb("tap"); sxGo(+b.dataset.tab); return; }
-      b=t.closest("[data-t]"); if(b){ fb("tap"); E[b.dataset.t]=+b.dataset.n; sxTens(); sxFoot(); return; }
-      b=t.closest("[data-sx]"); if(!b) return;
-      if(b.dataset.sx==="save") sxSave();
-      else sxRemove(SX.sid, sxEdClose);
+      var b=t.closest("[data-sx]"); if(b){ if(b.dataset.sx==="save") sxSave(); else sxRemove(E.sid, sxEdClose); return; }
+      var c=t.closest("[data-i]"), i=c ? +c.dataset.i : -1, F=E.L[i]; if(!F) return;
+      b=t.closest("[data-c]"); if(b){ fb("tap"); sxFlush(); if(b.dataset.c==="out") E.L.splice(i,1); else F.open=!F.open || !sxFull(F); sxForms(); return; }
+      b=t.closest("[data-plus]"); if(b){ F.typing=true; var h=c.querySelector(".sx-chips"); h.innerHTML=sxChipsHtml(F); h.querySelector("[data-new]").focus(); return; }
+      b=t.closest("[data-v]"); if(b){ fb("tap"); F.sort=b.dataset.v; F.typing=false; c.querySelector(".sx-chips").innerHTML=sxChipsHtml(F); sxFoot(); return; }
+      b=t.closest("[data-a]"); if(b){ fb("tap"); F.a=+b.dataset.a; [].forEach.call(b.parentNode.children,function(x){ var on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); sxFoot(); return; }
+      if(!F.open && t.closest(".sx-ch")){ fb("tap"); F.open=true; sxForms(); }
     });
-    /* M: a whole number, 1 to 10; a digit that would pass 10 isn't taken */
-    $("sxM").addEventListener("input",function(){ if(!SX.ed) return; var v=sxNum(this.value).split(".")[0].replace(/^0+/,""); if(+v>10) v=SX.ed.m ? String(SX.ed.m) : ""; if(v!==this.value) this.value=v; SX.ed.m=+v||0; sxFoot(); });
     md.addEventListener("keydown",function(ev){ if(ev.key==="Enter" && ev.target.dataset && ev.target.dataset.new){ ev.preventDefault(); sxTyped(ev.target); } });
     md.addEventListener("focusout",function(ev){ if(ev.target.dataset && ev.target.dataset.new){ var i=ev.target; setTimeout(function(){ if(i.isConnected) sxTyped(i); },150); } });
     document.addEventListener("keydown",function(ev){ if(ev.key!=="Escape" || !$("modal").hidden) return; if(!md.hidden) sxEdClose(); else if(page.classList.contains("in")) sxUp(); });
@@ -7612,7 +7614,7 @@ html.lkm .wh{overflow:hidden}
       if(!$("modal").hidden || !md.hidden){ if(!md.hidden && $("modal").hidden) sxEdClose(); sxPush(); return; }
       sxStep();
     });
-    var ob=window.ritualBack; window.ritualBack=function(){ if(!$("modal").hidden) return ob ? ob() : false; if(!md.hidden){ sxEdClose(); return true; } if(page.classList.contains("in")){ if(SX.ren){ SX.ren=false; sxPage(); } else sxUp(); return true; } return ob ? ob() : false; };
+    var ob=window.ritualBack; window.ritualBack=function(){ if(!$("modal").hidden) return ob ? ob() : false; if(!md.hidden){ sxEdClose(); return true; } if(page.classList.contains("in")){ sxUp(); return true; } return ob ? ob() : false; };
   }
   /* a smooth line that never swings past its points: zero stays zero (monotone cubic) */
   function smoothFlat(p){
@@ -8672,7 +8674,7 @@ html.lkm .wh{overflow:hidden}
           aeClear(); coreReset();
           if(typeof vaultKeep==="function") vaultKeep("golden-path-before-reset.json");   /* the old record stays in the backup folder */
           actNow();                                                                          /* a reset is a record: it wins everywhere */
-          state={day:freshDay(), history:[], hc:{}, hcSince:start, clStart:start, wh:state.wh, aeBest:state.aeBest, sessions:sxList(), agents:state.agents||[], resetAt:hlcNow()};       /* the warehouse and the sessions' archive stay */
+          state={day:freshDay(), history:[], hc:{}, hcSince:start, clStart:start, wh:state.wh, aeBest:state.aeBest, sessions:sxList(), agents:sxItems(), resetAt:hlcNow()};       /* the warehouse and the sessions' archive stay */
           VMEM={}; try{ localStorage.removeItem("dial.vmem"); }catch(e){}
           CL_START=start; CLSEL=null; save(); hideTip();
           render(); renderXen(); renderXr(); renderAr(); renderCl();
@@ -8712,7 +8714,7 @@ html.lkm .wh{overflow:hidden}
     if(st.day && !isBlank(st.day)) n++;
     return n;
   }
-  function vHas(st){ return vDays(st)>0 || Object.keys(st.hc||{}).length>0 || (st.sessions||[]).length>0; }
+  function vHas(st){ return vDays(st)>0 || Object.keys(st.hc||{}).length>0 || (st.sessions||[]).length>0 || (st.agents||[]).some(function(e){ return !!e.name; }); }
   function vDaysText(n){ return n===1 ? "1 day" : n+" days"; }
 
   /* replace this device's record with the file's, keeping the old one, and start again from it */
@@ -9535,7 +9537,7 @@ html.lkm .wh{overflow:hidden}
     var top=0, empty=function(v){ return v===undefined || v===null || (typeof v==="object" && !Object.keys(v).length); };
     var wiped=!(cur.history||[]).length && !cur._t;      /* nothing here yet but today: settings come back whole */
     if(latest && !cur.resetAt){
-      ["clStart","hcSince","hc","goals","wh","agents"].forEach(function(k){
+      ["clStart","hcSince","hc","goals","wh"].forEach(function(k){
         if(!empty(latest[k]) && (empty(cur[k]) || (wiped && sStr(cur[k])!==sStr(latest[k])))){ M[k]=JSON.parse(JSON.stringify(latest[k])); top++; }
       });
       srcs.forEach(function(st){ if(st && st.hcSince && M.hcSince && st.hcSince<M.hcSince && !(cur.history||[]).length){ M.hcSince=st.hcSince; top++; } });
@@ -9544,6 +9546,9 @@ html.lkm .wh{overflow:hidden}
     var sh={}, sg=(cur._x||{}).sessions||{}, sn=(cur.sessions||[]).slice(); sn.forEach(function(e){ sh[e.id]=1; });
     srcs.forEach(function(st){ ((st && st.sessions)||[]).forEach(function(e){ if(!e || !e.id || sh[e.id] || sg[e.id]) return; sh[e.id]=1; sn.push(JSON.parse(JSON.stringify(e))); top++; }); });
     if(sn.length) M.sessions=sn;
+    var ah={}, an=(cur.agents||[]).slice(); an.forEach(function(e){ ah[e.id]=1; });          /* a removed agent leaves its id behind, so it stays removed */
+    srcs.forEach(function(st){ ((st && st.agents)||[]).forEach(function(e){ if(!e || !e.id || ah[e.id]) return; ah[e.id]=1; an.push(JSON.parse(JSON.stringify(e))); if(e.name || e.x) top++; }); });
+    if(an.length) M.agents=an;
     M.sleep=rcSleep(cur.sleep, sl, (cur._x||{}).sleep);
     ["_i","_x","_t"].forEach(function(k){ if(cur[k]) M[k]=JSON.parse(JSON.stringify(cur[k])); else delete M[k]; });
     if(!(cur.sleep||[]).length && !sl.length) delete M.sleep;
